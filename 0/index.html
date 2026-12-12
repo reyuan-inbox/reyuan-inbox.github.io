@@ -79,6 +79,13 @@ h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-s
 .facts span{display:flex;align-items:center;gap:6px}
 .facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
 .note{font-size:13px;color:var(--muted);margin:0}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.5}
+.consent input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.story{background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:16px;display:grid;gap:10px;margin:18px 0 6px;transform:rotate(-.6deg)}
+.story-q{font-weight:900;font-size:16px}
+.story textarea{font:500 16px var(--f-body);border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;background:#fff;color:var(--ink);width:100%}
+.story textarea:focus{outline:none;border-color:var(--ink)}
+.story .row{align-items:center}
 
 /* 題目：怨怨問、你回 */
 .progress{display:flex;align-items:center;gap:7px}
@@ -174,9 +181,10 @@ h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:
         <button class="btn" id="startParttime" type="button"><span class="dot" aria-hidden="true"></span>打工族</button>
         <button class="btn" id="startFreelance" type="button"><span class="dot" aria-hidden="true"></span>自由工作者</button>
       </div>
-      <div class="facts" style="flex-basis:100%"><span>不用登入</span><span>不留資料</span></div>
+      <label class="consent" data-collect hidden style="flex-basis:100%"><input type="checkbox" id="consent"><span>同意匿名提供答案，幫怨怨做統計（只收身份、作答和結果，不收名字、帳號）</span></label>
+      <div class="facts" style="flex-basis:100%"><span>不用登入</span><span>匿名統計可選，不勾也能玩</span></div>
     </div>
-    <p class="note" style="margin-top:16px">這是好玩的分類，不是心理測驗。答案只留在你的瀏覽器裡。</p>
+    <p class="note" style="margin-top:16px">這是好玩的分類，不是心理測驗。<span data-nocollect>答案只留在你的瀏覽器裡。</span><span data-collect hidden>沒勾同意的話，答案只留在你的瀏覽器裡。</span></p>
   </section>
 
   <!-- 題目 -->
@@ -230,6 +238,13 @@ h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:
         <p class="cta">留言你是哪一隻，<br>下一張工單可能就是你的怨。</p>
         <span class="stamp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>已回覆 Re:</span>
       </div>
+      <div class="story" data-collect hidden>
+        <span class="label">補充說明・選填</span>
+        <label for="storyText" class="story-q">說說你最近卡在哪？怨怨會拿來想下一張工單。</label>
+        <textarea id="storyText" maxlength="300" rows="3" placeholder="例如：每個月房租一付就只剩……"></textarea>
+        <label class="consent"><input type="checkbox" id="consent2"><span>同意匿名送出（不收名字、帳號）</span></label>
+        <div class="row"><button class="btn" id="storyBtn" type="button">送出給怨怨</button><span class="note" id="storyMsg" role="status"></span></div>
+      </div>
       <p class="note">怨怨每週處理一張工單，追蹤 <b class="mono" style="color:var(--ink)">@re.yuan.tw</b>。</p>
       <div class="row">
         <button class="btn" id="copyBtn" type="button">複製結果文字</button>
@@ -239,7 +254,7 @@ h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:
         <h3>其他四種怨靈</h3>
         <ul class="tags" id="others"></ul>
       </div>
-      <p class="note">這是好玩的分類，不是心理測驗。不用登入、不留資料。</p>
+      <p class="note">這是好玩的分類，不是心理測驗。不用登入；只有勾選同意時才會匿名送出作答。</p>
     </div>
   </section>
 </div>
@@ -392,6 +407,7 @@ function startProc(){
 }
 
 function showResult(sp, cardPromise){
+  logResult(sp);
   $('result').style.setProperty('--c', sp.color);
   $('rName').textContent=sp.name;
   $('rTag').textContent=sp.name; $('rTag').style.setProperty('--c', sp.color);
@@ -483,7 +499,21 @@ function copyText(s){
     let ok=false;try{ok=document.execCommand('copy')}catch(e){} ta.remove();toast(ok?'已複製':'複製不了，請手動選取文字');};
   try{navigator.clipboard.writeText(s).then(()=>toast('已複製，可以貼到留言區'),fb);}catch(e){fb();}
 }
-function start(r){role=r;QUESTIONS=questionsFor(r);idx=0;answers=[];show('quiz');renderQ();}
+/* ===== 匿名統計：填入 Apps Script 網址才會啟用 ===== */
+const ENDPOINT='';
+const SID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+let lastResult=null;
+function send(obj){ if(!ENDPOINT) return Promise.resolve(false);
+  return fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tool:'0',sid:SID},obj))}).then(()=>true,()=>false); }
+if(ENDPOINT){ document.querySelectorAll('[data-collect]').forEach(e=>e.hidden=false); document.querySelectorAll('[data-nocollect]').forEach(e=>e.hidden=true); }
+function logResult(sp){ lastResult=sp.key; $('consent2').checked=$('consent').checked; $('storyMsg').textContent=''; $('storyText').value='';
+  if($('consent').checked) send({type:'result',role,answers:answers.join(''),result:sp.key}); }
+$('storyBtn').onclick=()=>{ const t=$('storyText').value.trim();
+  if(!t){$('storyMsg').textContent='先寫一句再送出喔';return;}
+  if(!$('consent2').checked){$('storyMsg').textContent='要先勾選同意才能送出';return;}
+  $('storyBtn').disabled=true; $('storyMsg').textContent='送出中…';
+  send({type:'story',role,result:lastResult,story:t}).then(ok=>{ $('storyMsg').textContent=ok?'Re: 收到了，謝謝你。':'沒送出去，等等再試一次'; if(!ok)$('storyBtn').disabled=false; }); };
+function start(r){$('storyBtn').disabled=false;role=r;QUESTIONS=questionsFor(r);idx=0;answers=[];show('quiz');renderQ();}
 $('startStudent').addEventListener('click',()=>start('student'));
 $('startWorker').addEventListener('click',()=>start('worker'));
 $('startParttime').addEventListener('click',()=>start('parttime'));
