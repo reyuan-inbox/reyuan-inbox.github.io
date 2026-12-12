@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="你心裡住著哪一隻怨靈？｜有怨必應">
+<meta property="og:description" content="五題測出你的怨靈，領一張 Re: 回信卡。@re.yuan.tw">
+<title>你心裡住著哪一隻怨靈？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 版面：有怨必應 v2「怨怨客服中心」。測驗＝開一張分類工單，怨怨已讀、處理中，最後寄一封 Re: 回信。
+   品牌只有淺色一套（冷白底、墨色字），刻意單一主題。 */
+:root{
+  color-scheme:light;
+  --bg:#F4F5F7;        /* 冷白 */
+  --card:#FFFFFF;
+  --ink:#1C1F2A;       /* 墨 */
+  --ink2:#3A3F4E;
+  --muted:#5A6070;
+  --soft:#E6E9EE;
+  --line:#C3C9D2;
+  --red:#E8473A;       /* 通知紅點：只用在點 */
+  --chrome:linear-gradient(135deg,#FAFBFC 0%,#C3C9D2 38%,#EEF0F3 58%,#9AA2AE 100%);
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:500;font-size:16px;line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+.mono{font-family:var(--f-mono)}
+
+/* 頂部：客服中心列 */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:999px;
+  box-shadow:0 0 0 2px var(--ink);padding:10px 18px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:20px;line-height:1}
+.logo .colon{display:flex;flex-direction:column;gap:4px}
+.logo .colon i{width:6px;height:6px;border-radius:50%;background:var(--ink);display:block}
+.logo .colon i:first-child{background:var(--red)}
+.logo small{font-weight:700;font-size:14px;color:var(--muted);margin-left:8px}
+.inbox{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.badge{background:var(--red);color:#fff;font-family:var(--f-mono);font-weight:700;font-size:13px;min-width:24px;height:24px;
+  border-radius:12px;display:grid;place-items:center;padding:0 6px}
+.badge.done{background:var(--chrome);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:28px;box-shadow:0 0 0 2.5px var(--ink);padding:24px 20px}
+.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tno{font-family:var(--f-mono);font-weight:700;font-size:22px}
+.label{font-family:var(--f-mono);font-weight:500;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+
+/* 開場 */
+h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-spacing:-.02em;margin:18px 0 10px;text-wrap:balance}
+.lead{font-weight:700;font-size:1.05rem;color:var(--ink2);margin:0}
+.intro-body{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+.yy{display:block;width:118px;height:auto}
+.quote{background:var(--bg);border-radius:18px;padding:14px 16px;margin-top:18px;display:flex;flex-direction:column;gap:4px}
+.quote p{margin:0;font-weight:700;font-size:1rem;line-height:1.55}
+
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.tag{font-weight:900;font-size:14px;background:var(--c);color:var(--ink);padding:6px 14px;border-radius:999px}
+
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-body);font-weight:900;font-size:17px;
+  background:var(--ink);color:var(--bg);min-height:48px;padding:10px 24px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn .dot{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.link:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex-basis:100%}
+.roles .btn{justify-content:center;padding-inline:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-weight:700}
+.facts span{display:flex;align-items:center;gap:6px}
+.facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+/* 題目：怨怨問、你回 */
+.progress{display:flex;align-items:center;gap:7px}
+.progress i{width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px #9AA2AE;display:block;transition:all .2s}
+.progress i.done{background:var(--ink);box-shadow:none}
+.progress i.now{width:16px;height:16px;background:var(--red);box-shadow:none}
+.ask{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;margin:18px 0 16px}
+.ask .yy{width:52px}
+.bubble{background:var(--bg);border-radius:6px 20px 20px 20px;padding:12px 16px}
+.bubble .label{display:block;margin-bottom:2px}
+h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:0;text-wrap:balance}
+.opts{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.opt{width:100%;min-height:52px;text-align:left;display:flex;gap:12px;align-items:center;cursor:pointer;font:inherit;font-weight:700;font-size:15.5px;color:var(--ink);
+  background:var(--card);border:0;box-shadow:0 0 0 2px var(--line);border-radius:16px;padding:10px 14px;transition:box-shadow .15s,background .15s}
+.opt:hover{box-shadow:0 0 0 2px var(--ink)}
+.opt .k{flex:none;font-family:var(--f-mono);font-weight:700;font-size:13px;width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;background:var(--bg);color:var(--muted)}
+.opt.picked{box-shadow:0 0 0 2.5px var(--ink);background:var(--bg)}
+.opt.picked .k{background:var(--ink);color:var(--bg)}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
+.fade{animation:fadeIn .3s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}}
+
+/* 處理中 */
+.proc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-block:28px}
+.proc .yy{width:150px}
+.typing{display:flex;gap:7px;background:var(--soft);border-radius:999px;padding:10px 14px}
+.typing i{width:10px;height:10px;border-radius:50%;background:var(--ink);display:block;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25;transform:translateY(-2px)}}
+.proc p{font-weight:900;font-size:1.2rem;margin:0}
+.spin{transform-origin:125px -18px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 結果：Re: 回信 */
+.mail{background:var(--card);border-radius:28px;box-shadow:0 0 0 2.5px var(--ink);overflow:hidden}
+.mail-head{background:var(--ink);color:var(--bg);padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.mail-head .label{color:var(--line)}
+.mail-head h2{font-size:clamp(1.35rem,5.8vw,1.7rem)}
+.mail-body{padding:20px;display:flex;flex-direction:column;gap:16px}
+.mail-body .hi{font-weight:900;font-size:1.15rem;margin:0}
+.poem{background:var(--bg);border-radius:18px;padding:14px 16px}
+.poem p{margin:0;font-weight:700;font-size:1.08rem;line-height:1.8}
+.fix{border-radius:18px;padding:14px 16px;background:var(--c)}
+.fix .label{color:var(--ink2)}
+.fix p{margin:2px 0 0;font-weight:900;font-size:1.15rem;line-height:1.5}
+.card-img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 0 0 2px var(--ink)}
+.loading{display:grid;place-items:center;aspect-ratio:4/5;max-width:100%;background:var(--bg);border-radius:18px;color:var(--muted);font-weight:700}
+.save-hint{font-size:13px;color:var(--muted);text-align:center;margin:-6px 0 0}
+.sign{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stamp{display:inline-flex;align-items:center;gap:8px;background:var(--chrome);box-shadow:0 0 0 2px var(--ink);border-radius:999px;
+  padding:8px 16px;font-weight:900;font-size:15px;transform:rotate(-5deg)}
+.cta{font-weight:900;font-size:1.1rem;line-height:1.5;margin:0}
+.others h3{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:20}
+@media (prefers-reduced-motion: reduce){.fade,.typing i,.spin{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo" aria-label="Re:怨">Re<span class="colon" aria-hidden="true"><i></i><i></i></span>怨<small>客服中心</small></div>
+    <div class="inbox">收件匣 <span class="badge" id="badge">1</span></div>
+  </header>
+
+  <!-- 開場 -->
+  <section id="intro" class="card fade" aria-labelledby="t-intro">
+    <div class="ticket-head">
+      <span class="tno">#000</span>
+      <span class="label">怨靈分類單・約 1 分鐘</span>
+    </div>
+    <div class="intro-body">
+      <h1 id="t-intro"><span style="white-space:nowrap">你心裡住著</span><br><span style="white-space:nowrap">哪一隻怨靈？</span></h1>
+      <div id="yyIntro"></div>
+    </div>
+    <p class="lead">選好身份、回答 5 題，怨怨幫你分類，再寄一封 Re: 回信給你，附一句「如果…就…」。</p>
+    <div class="quote">
+      <span class="label">怨怨・已讀</span>
+      <p>「嗯，收到。先說說你最近卡在哪。」</p>
+    </div>
+    <ul class="tags" aria-label="五種怨靈" style="margin-top:18px">
+      <li class="tag" style="--c:#F6E7A8">錢包</li>
+      <li class="tag" style="--c:#C9DAEE">時間</li>
+      <li class="tag" style="--c:#F8CFC4">人情</li>
+      <li class="tag" style="--c:#CDEBDD">職場</li>
+      <li class="tag" style="--c:#DCD3F0">自我懷疑</li>
+    </ul>
+    <div class="row" style="margin-top:22px">
+      <span style="font-weight:900;font-size:17px;flex-basis:100%">先選你現在的身份，開始填單：</span>
+      <div class="roles">
+        <button class="btn" id="startStudent" type="button"><span class="dot" aria-hidden="true"></span>學生</button>
+        <button class="btn" id="startWorker" type="button"><span class="dot" aria-hidden="true"></span>上班族</button>
+        <button class="btn" id="startParttime" type="button"><span class="dot" aria-hidden="true"></span>打工族</button>
+        <button class="btn" id="startFreelance" type="button"><span class="dot" aria-hidden="true"></span>自由工作者</button>
+      </div>
+      <div class="facts" style="flex-basis:100%"><span>不用登入</span><span>不留資料</span></div>
+    </div>
+    <p class="note" style="margin-top:16px">這是好玩的分類，不是心理測驗。答案只留在你的瀏覽器裡。</p>
+  </section>
+
+  <!-- 題目 -->
+  <section id="quiz" class="card" hidden aria-live="polite">
+    <div class="ticket-head">
+      <span class="tno">#000</span>
+      <div class="row" style="gap:10px">
+        <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="label" id="pText">1 / 5</span>
+      </div>
+    </div>
+    <div class="ask">
+      <div id="yyAsk"></div>
+      <div class="bubble"><span class="label" id="qNum">問題 1</span><h2 id="qText"></h2></div>
+    </div>
+    <ul class="opts" id="opts"></ul>
+    <button class="link" id="backBtn" type="button" style="margin-top:8px">上一題</button>
+  </section>
+
+  <!-- 處理中 -->
+  <section id="proc" class="card proc" hidden aria-live="polite">
+    <div id="yyProc"></div>
+    <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p id="procText">怨怨已讀，處理中</p>
+    <span class="label">正在把你的怨分類…</span>
+  </section>
+
+  <!-- 結果：Re: 回信 -->
+  <section id="result" class="mail fade" hidden aria-labelledby="t-result">
+    <div class="mail-head">
+      <span class="label">寄件者：怨怨 &lt;@re.yuan.tw&gt;　收件者：你</span>
+      <h2 id="t-result">Re: #000 你是<span id="rName"></span></h2>
+    </div>
+    <div class="mail-body" id="mailBody">
+      <div class="ticket-head">
+        <span class="tag" id="rTag"></span>
+        <span class="label" id="rNo"></span>
+      </div>
+      <p class="hi" id="rStuck"></p>
+      <div class="poem">
+        <span class="label">怨怨的回信</span>
+        <p id="rPoem"></p>
+      </div>
+      <div class="fix">
+        <span class="label">解法・如果…就…</span>
+        <p id="rIf"></p>
+      </div>
+      <div id="cardHolder"><div class="loading">回信卡製作中…</div></div>
+      <p class="save-hint">長按（手機）或按右鍵（電腦）就能存下這張回信卡</p>
+      <div class="sign">
+        <p class="cta">留言你是哪一隻，<br>下一張工單可能就是你的怨。</p>
+        <span class="stamp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>已回覆 Re:</span>
+      </div>
+      <p class="note">怨怨每週處理一張工單，追蹤 <b class="mono" style="color:var(--ink)">@re.yuan.tw</b>。</p>
+      <div class="row">
+        <button class="btn" id="copyBtn" type="button">複製結果文字</button>
+        <button class="btn ghost" id="againBtn" type="button">再填一次</button>
+      </div>
+      <div class="others">
+        <h3>其他四種怨靈</h3>
+        <ul class="tags" id="others"></ul>
+      </div>
+      <p class="note">這是好玩的分類，不是心理測驗。不用登入、不留資料。</p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const SPIRITS = {
+  m:{key:'m',name:'錢包怨靈',short:'錢包',n:1,color:'#F6E7A8',stuck:'錢一直不知道去哪了',
+     poem:['月初富貴月底空','帳上數字霧濛濛','一筆一筆寫分明','荷包才會慢慢豐'],
+     ifthen:'如果想買不是必要的東西，我就先放進願望清單等 3 天'},
+  t:{key:'t',name:'時間怨靈',short:'時間',n:2,color:'#C9DAEE',stuck:'忙了一整天，卻好像什麼都沒做',
+     poem:['一日忙忙轉不停','回頭一看兩手空','切成小盒一件件','時間自會聽你令'],
+     ifthen:'如果打開手機超過 10 分鐘，我就先做完手上那一格'},
+  p:{key:'p',name:'人情怨靈',short:'人情',n:3,color:'#F8CFC4',stuck:'紅包、送禮、聚會，怕失禮又怕破產',
+     poem:['紅包禮數重如山','包多包少兩為難','量力而為心意到','情分不在錢多寡'],
+     ifthen:'如果不確定要包多少，我就先定好總預算再分配'},
+  w:{key:'w',name:'職場怨靈',short:'職場',n:4,color:'#CDEBDD',stuck:'被砍班、被雷組員、做了沒人看見',
+     poem:['做多做少誰知道','功勞總被別人搶','白紙黑字記清楚','該你的分少不了'],
+     ifthen:'如果有人把事丟給我，我就先寫下來、確認截止日'},
+  s:{key:'s',name:'自我懷疑怨靈',short:'自我懷疑',n:5,color:'#DCD3F0',stuck:'想很多、怕做不好、一直沒開始',
+     poem:['想得太多腳不動','十全十美永無成','先做一步再一步','路在腳下慢慢通'],
+     ifthen:'如果又想等準備好再開始，我就先做 15 分鐘'}
+};
+/* 題目依 Dcard 高留言吐槽設計，出處見 第0籤_題目查證.md（2026/12/10） */
+const QSETS = {
+  student:[
+    {q:'月底打開帳戶，發現又快見底了，你第一個想法是？',o:{m:'「我到底把錢花去哪了？」',t:'「沒空記帳，下個月再說」',p:'「這個月聚餐、送禮太多了」',w:'「打工薪水是不是少算了？」',s:'「是不是只有我存不到錢……」'}},
+    {q:'晚上回到宿舍或家裡，最常發生的是？',o:{m:'打開購物 App 逛到半夜',t:'說好滑 10 分鐘，回神已經兩小時',p:'群組、私訊一直回不完',w:'還在等組員回訊息',s:'打開待辦清單，看一看又關掉'}},
+    {q:'朋友揪「交換禮物，預算 500」，你想到的是？',o:{m:'這個月又要多一筆',t:'哪有時間去挑',p:'500 會不會被嫌太少',w:'社團、班上那攤也還沒處理',s:'怕送的東西別人不喜歡'}},
+    {q:'分組報告，你通常是？',o:{m:'先墊錢買飲料、印報告的那個',t:'最後一晚才開始的那個',p:'負責協調大家的那個',w:'做最多但名字沒被寫到的那個',s:'一直改、一直覺得不夠好的那個'}},
+    {q:'滑到同學的近況，你心裡第一句是？',o:{m:'「他怎麼存得到錢出國？」',t:'「他哪來那麼多時間？」',p:'「好久沒聯絡，要不要按個讚？」',w:'「他的實習好像比我好」',s:'「好像只有我還在原地」'}}
+  ],
+  worker:[
+    {q:'月底打開帳戶，發現又快見底了，你第一個想法是？',o:{m:'「我到底把錢花去哪了？」',t:'「沒空記帳，下個月再說」',p:'「這個月紅白帖、聚餐太多了」',w:'「這份薪水本來就不夠活」',s:'「是不是只有我存不到錢……」'}},
+    {q:'下班回到家，最常發生的是？',o:{m:'打開購物 App 逛到半夜',t:'說好滑 10 分鐘，回神已經兩小時',p:'家族、朋友群組一直回不完',w:'還在回主管的訊息',s:'說好要進修，看一看又關掉'}},
+    {q:'第一次過年要包紅包給爸媽，你想到的是？',o:{m:'包完這個月就沒了',t:'年假那麼短，哪有空想',p:'包多少才不會被親戚說話',w:'年終還沒發，不知道能包多少',s:'怕包太少，顯得自己混得不好'}},
+    {q:'在公司，你最常抱怨的是？',o:{m:'薪水跟工作量不成比例',t:'準時下班像在作夢',p:'聚餐、送禮、人情壓力',w:'做最多，功勞卻是別人的',s:'覺得自己做不好、隨時會被換掉'}},
+    {q:'滑到同期同事的近況，你心裡第一句是？',o:{m:'「他怎麼存得到錢買房？」',t:'「他哪來那麼多時間？」',p:'「好久沒聯絡，要不要按個讚？」',w:'「他的公司好像比我好」',s:'「好像只有我還在原地」'}}
+  ],
+  parttime:[
+    {q:'月底打開帳戶，發現又快見底了，你第一個想法是？',o:{m:'「我到底把錢花去哪了？」',t:'「沒空記帳，下個月再說」',p:'「這個月聚餐、送禮太多了」',w:'「這個月又被少排了好幾班」',s:'「是不是只有我存不到錢……」'}},
+    {q:'新的班表出來，你的第一個反應是？',o:{m:'先算這個月能賺多少',t:'班被切得零零碎碎，整天都卡住',p:'又要跟同事喬換班',w:'正職先挑，我只能撿剩下的',s:'怕自己排太少，被覺得不認真'}},
+    {q:'家人又問「打工要打到什麼時候？」，你心裡想的是？',o:{m:'打工賺的沒有你想的少',t:'就是要時間彈性才有空做別的',p:'每次家族聚會都要被問一次',w:'正職也沒有比較好',s:'其實我自己也很慌'}},
+    {q:'打工時最讓你崩潰的是？',o:{m:'國定假日、加班費沒照算',t:'被臨時叫來，或被提早叫回家',p:'被奧客罵完還要微笑',w:'新人什麼都要會，出錯都算你的',s:'才上幾天班就被店長約談'}},
+    {q:'滑到同齡朋友升職、轉正職的近況，你心裡第一句是？',o:{m:'「他的年終是我幾個月的薪水？」',t:'「至少我時間比較自由」',p:'「要不要按讚恭喜一下？」',w:'「我做的事明明也不少」',s:'「好像只有我還在原地」'}}
+  ],
+  freelance:[
+    {q:'月底打開帳戶，你第一個想法是？',o:{m:'「這個月有進帳，下個月呢？」',t:'「沒空對帳，先趕案子」',p:'「幫朋友的案子又算太便宜了」',w:'「客戶的尾款到底什麼時候匯？」',s:'「是不是該回去找正職……」'}},
+    {q:'在家工作的一天，最常發生的是？',o:{m:'邊工作邊逛購物網站',t:'沒有下班時間，半夜還在改稿',p:'家人以為你在家就是很閒',w:'客戶半夜傳訊息，還期待你秒回',s:'接不到案的時候，越想越焦慮'}},
+    {q:'親友說「你會做這個吧？幫我弄一下」，你想到的是？',o:{m:'這種通常不會付錢',t:'手上的案子都做不完了',p:'收錢怕傷感情，不收又虧',w:'改到最後一定變免費加班',s:'怕做不好被說不專業'}},
+    {q:'跟客戶談案子，最讓你崩潰的是？',o:{m:'報價一出來就被砍一大半',t:'時程一直延，尾款也跟著延',p:'只給「互惠」「曝光」換不到飯吃',w:'做完才說不要，尾款不給',s:'開高怕接不到，開低又看不起自己'}},
+    {q:'滑到上班族朋友的年終、員工旅遊，你心裡第一句是？',o:{m:'「他有年終，我只有勞報單」',t:'「至少我不用通勤」',p:'「要不要按讚恭喜一下？」',w:'「勞健保、退休金我都要自己來」',s:'「我是不是選錯路了」'}}
+  ]
+};
+const KEYS = ['A','B','C','D','E'];
+let role='student';
+function questionsFor(r){ return QSETS[r]; }
+let QUESTIONS=questionsFor(role);
+
+
+/* 怨怨 v2：照設計稿的五種狀態（unread 未讀／read 已讀／proc 處理中／done 已回覆／wish 願願） */
+const INK='#1C1F2A';
+function yySVG(state, w, label){
+  const body = 'M125 22 C190 22 222 80 222 150 L222 250 C206 268 192 236 176 256 C160 276 146 240 128 262 C110 284 96 240 80 260 C62 280 48 244 30 254 L30 150 C30 80 60 22 125 22 Z';
+  const defs = '<defs><linearGradient id="g-chrome-'+state+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAFBFC"/><stop offset="0.45" stop-color="#C3C9D2"/><stop offset="0.6" stop-color="#EEF0F3"/><stop offset="1" stop-color="#9AA2AE"/></linearGradient>'
+    + '<linearGradient id="g-body-'+state+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#E9ECF1"/><stop offset="1" stop-color="#C3C9D2"/></linearGradient></defs>';
+  const fill = {unread:'#CFC7E2',read:'#CFC7E2',proc:'#ECEEF3',done:'#ECEEF3',wish:'url(#g-body-'+state+')'}[state];
+  const halfEyes = '<path d="M80 140 L112 140" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><path d="M138 140 L170 140" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><circle cx="98" cy="149" r="7" fill="'+INK+'"/><circle cx="154" cy="149" r="7" fill="'+INK+'"/>';
+  let top='', face='', extra='';
+  if(state==='unread'){
+    top='<path d="M125 24 C122 4 140 -8 150 2 C160 12 146 24 138 14 C132 6 146 -2 156 10 C164 20 170 36 164 48" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>';
+    face=halfEyes+'<path d="M112 186 L138 186" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>';
+    extra='<circle cx="200" cy="54" r="24" fill="#E8473A" stroke="'+INK+'" stroke-width="5"/><text x="200" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="28" fill="#FFFFFF">1</text>';
+  } else if(state==='read'){
+    top='<path d="M125 24 C126 6 108 -2 100 10 C94 20 104 30 112 24" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>';
+    face=halfEyes+'<path d="M112 184 Q125 178 138 184" fill="none" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>';
+  } else if(state==='proc'){
+    top='<path d="M125 24 L125 4" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><circle cx="125" cy="-18" r="20" fill="none" stroke="#B5BCC7" stroke-width="7"/><path class="spin" d="M125 -38 A20 20 0 0 1 145 -18" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>';
+    face='<path d="M82 144 L110 144" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><path d="M140 144 L168 144" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><circle cx="96" cy="154" r="6" fill="'+INK+'"/><circle cx="154" cy="154" r="6" fill="'+INK+'"/><path d="M114 186 L136 186" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>';
+    extra='<rect x="64" y="204" width="122" height="48" rx="10" fill="#FFFFFF" stroke="'+INK+'" stroke-width="5"/><path d="M80 222 L150 222 M80 236 L130 236" stroke="#9AA2AE" stroke-width="5" stroke-linecap="round"/>';
+  } else if(state==='done'){
+    top='<path d="M125 24 L125 6" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><circle cx="125" cy="-18" r="24" fill="url(#g-chrome-'+state+')" stroke="'+INK+'" stroke-width="5"/><path d="M113 -18 L122 -9 L138 -27" fill="none" stroke="'+INK+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+    face='<circle cx="96" cy="136" r="14" fill="#FFFFFF" stroke="'+INK+'" stroke-width="5"/><circle cx="154" cy="136" r="14" fill="#FFFFFF" stroke="'+INK+'" stroke-width="5"/><circle cx="96" cy="138" r="6" fill="'+INK+'"/><circle cx="154" cy="138" r="6" fill="'+INK+'"/><path d="M110 176 Q125 188 140 176" fill="none" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>';
+  } else { // wish
+    top='<path d="M125 24 L125 0" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><path d="M125 -40 L132 -24 L149 -22 L136 -11 L140 6 L125 -3 L110 6 L114 -11 L101 -22 L118 -24 Z" fill="url(#g-chrome-'+state+')" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>';
+    face='<path d="M82 146 Q96 128 110 146" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><path d="M140 146 Q154 128 168 146" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/><ellipse cx="72" cy="172" rx="14" ry="8" fill="#F8CFC4"/><ellipse cx="178" cy="172" rx="14" ry="8" fill="#F8CFC4"/><path d="M106 176 Q125 200 144 176" fill="none" stroke="'+INK+'" stroke-width="6" stroke-linecap="round"/>';
+    extra='<path d="M206 70 L210 82 L222 86 L210 90 L206 102 L202 90 L190 86 L202 82 Z" fill="'+INK+'"/><path d="M40 60 L43 68 L51 71 L43 74 L40 82 L37 74 L29 71 L37 68 Z" fill="'+INK+'"/>';
+  }
+  const h=Math.round(w*334/250);
+  const a11y = label ? 'role="img" aria-label="'+label+'"' : 'aria-hidden="true"';
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="yy" '+a11y+' width="'+w+'" height="'+h+'" viewBox="0 -44 250 334">'+defs+top
+    +'<path d="'+body+'" fill="'+fill+'" stroke="'+INK+'" stroke-width="6" stroke-linejoin="round"/>'+face+extra+'</svg>';
+}
+
+const $ = id => document.getElementById(id);
+$('yyIntro').innerHTML = yySVG('unread',96,'怨怨：未讀，頭上亮著紅點');
+$('yyAsk').innerHTML = yySVG('read',52);
+
+let idx=0, answers=[];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(id){
+  ['intro','quiz','proc','result'].forEach(s=>$(s).hidden = s!==id);
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function renderQ(){
+  const Q=QUESTIONS[idx];
+  $('qNum').textContent=({student:'學生',worker:'上班族',parttime:'打工族',freelance:'自由工作者'}[role])+'・問題 '+(idx+1);
+  $('qText').textContent=Q.q;
+  $('pText').textContent=(idx+1)+' / 5';
+  [...$('progress').children].forEach((el,i)=>{el.className = i<idx?'done':(i===idx?'now':'');});
+  $('backBtn').hidden = idx===0;
+  const ul=$('opts'); ul.innerHTML='';
+  shuffle(Object.keys(Q.o)).forEach((k,i)=>{
+    const li=document.createElement('li'), b=document.createElement('button');
+    b.type='button'; b.className='opt'+(answers[idx]===k?' picked':''); b.id='opt-'+idx+'-'+k;
+    b.innerHTML='<span class="k">'+KEYS[i]+'</span><span></span>';
+    b.lastChild.textContent=Q.o[k];
+    b.addEventListener('click',()=>pick(k,b));
+    li.appendChild(b); ul.appendChild(li);
+  });
+  $('quiz').classList.remove('fade'); void $('quiz').offsetWidth; $('quiz').classList.add('fade');
+}
+function pick(k,btn){
+  answers[idx]=k; btn.classList.add('picked');
+  setTimeout(()=>{ if(idx<4){idx++;renderQ();} else startProc(); }, reduce?60:200);
+}
+
+/* 計分：最多的那隻；平手時看最後一題，最後一題不在平手名單裡就往前一題找 */
+function decide(ans){
+  const c={}; ans.forEach(k=>c[k]=(c[k]||0)+1);
+  const max=Math.max(...Object.values(c));
+  const tied=Object.keys(c).filter(k=>c[k]===max);
+  for(let i=ans.length-1;i>=0;i--) if(tied.includes(ans[i])) return ans[i];
+}
+
+function startProc(){
+  const sp=SPIRITS[decide(answers)];
+  $('yyProc').innerHTML=yySVG('proc',150,'怨怨處理中，頭上的煙捲變成載入圈');
+  $('procText').textContent='怨怨已讀，處理中';
+  show('proc');
+  const card=makeCard(sp);
+  setTimeout(()=>{
+    $('yyProc').innerHTML=yySVG('done',150,'怨怨已回覆，頭上是銀色打勾');
+    $('procText').textContent='Re: 好了。';
+    $('badge').textContent='✓'; $('badge').classList.add('done');
+  }, reduce?100:1500);
+  setTimeout(()=>showResult(sp,card), reduce?400:2400);
+}
+
+function showResult(sp, cardPromise){
+  $('result').style.setProperty('--c', sp.color);
+  $('rName').textContent=sp.name;
+  $('rTag').textContent=sp.name; $('rTag').style.setProperty('--c', sp.color);
+  $('rNo').textContent='分類 '+sp.n+' / 5';
+  $('rStuck').textContent='你卡住的事：'+sp.stuck+'。';
+  $('rPoem').innerHTML=sp.poem.map(l=>l).join('，<br>')+'。';
+  $('rIf').textContent=sp.ifthen;
+  $('others').innerHTML=Object.values(SPIRITS).filter(s=>s.key!==sp.key)
+    .map(s=>'<li class="tag" style="--c:'+s.color+'">'+s.short+'</li>').join('');
+  $('cardHolder').innerHTML='<div class="loading">回信卡製作中…</div>';
+  show('result');
+  cardPromise.then(url=>{
+    const img=new Image(); img.className='card-img'; img.src=url;
+    img.alt='回信卡：Re: #000 你是'+sp.name+'。'+sp.poem.join('，')+'。'+sp.ifthen;
+    $('cardHolder').innerHTML=''; $('cardHolder').appendChild(img);
+  }).catch(()=>{ $('cardHolder').innerHTML='<div class="loading">回信卡做不出來，請按「再填一次」重試。</div>'; });
+  $('copyBtn').onclick=()=>copyText('Re: #000 我是「'+sp.name+'」\n'+sp.poem.slice(0,2).join('，')+'；'+sp.poem.slice(2).join('，')+'\n'+sp.ifthen+'\n— 有怨必應客服中心 @re.yuan.tw');
+}
+
+/* ===== 回信卡（1080×1350，IG 直式），照設計稿「貼文 2／Re: 回信」 ===== */
+async function loadFonts(sp){
+  const t='Re怨客服中心寄件者收件者你#000你是'+sp.name+sp.stuck+sp.poem.join('')+sp.ifthen+'怨怨的回信解法如果就已回覆留言下一張工單可能就是你的怨@re.yuan.tw好玩的分類不是心理測驗：<>，。・0123456789/';
+  try{ await Promise.all([document.fonts.load('900 60px "Noto Sans TC"',t),document.fonts.load('700 40px "Noto Sans TC"',t),
+    document.fonts.load('500 30px "Noto Sans TC"',t),document.fonts.load('500 24px "JetBrains Mono"',t),document.fonts.load('700 40px "JetBrains Mono"',t)]); }catch(e){}
+}
+function svgImage(str){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);});}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();}
+function wrap(x,text,maxW){const out=[];let cur='';for(const ch of text){if(x.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch;}else cur+=ch;}if(cur)out.push(cur);return out;}
+function chrome(x,X,Y,W,H){const g=x.createLinearGradient(X,Y,X+W,Y+H);g.addColorStop(0,'#FAFBFC');g.addColorStop(.4,'#C3C9D2');g.addColorStop(.6,'#EEF0F3');g.addColorStop(1,'#9AA2AE');return g;}
+async function makeCard(sp){
+  await loadFonts(sp);
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const BG='#F4F5F7',WHITE='#FFFFFF',MUTED='#5A6070',INK2='#3A3F4E',RED='#E8473A';
+  const B='"Noto Sans TC",sans-serif', M='"JetBrains Mono",monospace';
+  x.fillStyle=BG;x.fillRect(0,0,W,H);
+  x.textBaseline='alphabetic';
+  // 頂部 Re:怨 膠囊
+  rr(x,56,48,W-112,84,42);x.fillStyle=WHITE;x.fill();x.lineWidth=3;x.strokeStyle=INK;x.stroke();
+  x.fillStyle=INK;x.font='900 40px '+B;x.fillText('Re',92,104);
+  const rw=x.measureText('Re').width;
+  x.fillStyle=RED;x.beginPath();x.arc(92+rw+12,80,6,0,7);x.fill();
+  x.fillStyle=INK;x.beginPath();x.arc(92+rw+12,98,6,0,7);x.fill();
+  x.fillText('怨',92+rw+26,104);
+  x.fillStyle=MUTED;x.font='700 26px '+B;x.fillText('客服中心',92+rw+26+52,103);
+  x.textAlign='right';x.fillStyle=INK;x.font='700 28px '+M;x.fillText('@re.yuan.tw',W-92,102);x.textAlign='left';
+  // 信件卡
+  const cx=56,cy=170,cw=W-112,ch=840;
+  rr(x,cx,cy,cw,ch,36);x.fillStyle=WHITE;x.fill();
+  x.save();rr(x,cx,cy,cw,ch,36);x.clip();
+  x.fillStyle=INK;x.fillRect(cx,cy,cw,190);x.restore();
+  rr(x,cx,cy,cw,ch,36);x.lineWidth=4;x.strokeStyle=INK;x.stroke();
+  x.fillStyle='#C3C9D2';x.font='500 24px '+M;x.fillText('寄件者：怨怨 <@re.yuan.tw>　收件者：你',cx+40,cy+60);
+  x.fillStyle=BG;x.font='900 '+(sp.name.length>4?54:60)+'px '+B;x.fillText('Re: #000 你是'+sp.name,cx+40,cy+140);
+  // 標籤
+  let y=cy+250;
+  x.font='900 28px '+B;const tw=x.measureText(sp.name).width+48;
+  rr(x,cx+40,y-38,tw,54,27);x.fillStyle=sp.color;x.fill();x.fillStyle=INK;x.fillText(sp.name,cx+64,y-1);
+  x.fillStyle=MUTED;x.font='500 24px '+M;x.textAlign='right';x.fillText('分類 '+sp.n+' / 5',cx+cw-40,y-4);x.textAlign='left';
+  // 卡住的事
+  y+=70;x.fillStyle=INK;x.font='700 34px '+B;
+  wrap(x,'你卡住的事：'+sp.stuck+'。',cw-80).forEach((l,i)=>x.fillText(l,cx+40,y+i*48));
+  // 回信（籤詩）
+  y+=80;rr(x,cx+40,y,cw-80,250,24);x.fillStyle=BG;x.fill();
+  x.fillStyle=MUTED;x.font='500 22px '+M;x.fillText('怨怨的回信',cx+70,y+46);
+  x.fillStyle=INK;x.font='700 38px '+B;
+  x.fillText(sp.poem[0]+'，'+sp.poem[1]+'；',cx+70,y+120);
+  x.fillText(sp.poem[2]+'，'+sp.poem[3]+'。',cx+70,y+190);
+  // 解法
+  y+=280;rr(x,cx+40,y,cw-80,180,24);x.fillStyle=sp.color;x.fill();
+  x.fillStyle=INK2;x.font='500 22px '+M;x.fillText('解法・如果…就…',cx+70,y+46);
+  x.fillStyle=INK;x.font='900 36px '+B;
+  wrap(x,sp.ifthen,cw-140).slice(0,2).forEach((l,i)=>x.fillText(l,cx+70,y+104+i*50));
+  // 底部
+  x.fillStyle=INK;x.font='900 40px '+B;x.fillText('留言你是哪一隻，',64,1110);x.fillText('下一張工單可能就是你。',64,1168);
+  x.fillStyle=MUTED;x.font='500 24px '+B;x.fillText('好玩的分類，不是心理測驗',64,1222);
+  // 願願
+  const yy=await svgImage(yySVG('wish',220));x.drawImage(yy,W-300,1026,220,294);
+  // 已回覆 Re: 銀色章
+  x.save();x.translate(W-470,1274);x.rotate(-0.1);
+  rr(x,-150,-38,300,76,38);x.fillStyle=chrome(x,-150,-38,300,76);x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke();
+  x.strokeStyle=INK;x.lineWidth=6;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(-112,2);x.lineTo(-100,14);x.lineTo(-80,-10);x.stroke();
+  x.fillStyle=INK;x.font='900 32px '+B;x.fillText('已回覆 Re:',-64,12);x.restore();
+  return c.toDataURL('image/png');
+}
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,1800);}
+function copyText(s){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){} ta.remove();toast(ok?'已複製':'複製不了，請手動選取文字');};
+  try{navigator.clipboard.writeText(s).then(()=>toast('已複製，可以貼到留言區'),fb);}catch(e){fb();}
+}
+function start(r){role=r;QUESTIONS=questionsFor(r);idx=0;answers=[];show('quiz');renderQ();}
+$('startStudent').addEventListener('click',()=>start('student'));
+$('startWorker').addEventListener('click',()=>start('worker'));
+$('startParttime').addEventListener('click',()=>start('parttime'));
+$('startFreelance').addEventListener('click',()=>start('freelance'));
+$('backBtn').addEventListener('click',()=>{if(idx>0){idx--;renderQ();}});
+$('againBtn').addEventListener('click',()=>{idx=0;answers=[];$('badge').textContent='1';$('badge').classList.remove('done');show('intro');});
+</script>
+
+</html>
