@@ -500,7 +500,7 @@ function copyText(s){
   try{navigator.clipboard.writeText(s).then(()=>toast('已複製，可以貼到留言區'),fb);}catch(e){fb();}
 }
 /* ===== 匿名統計：填入 Apps Script 網址才會啟用 ===== */
-const ENDPOINT='';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbyjVzWfT-hryzdj0TFwlgELeVldXDCE2uRn8JxG9FXyh6AEDfpePuAb11j4EpEg6uTrJA/exec';
 const SID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let lastResult=null;
 function send(obj){ if(!ENDPOINT) return Promise.resolve(false);
