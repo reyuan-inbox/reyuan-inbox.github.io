@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="交換禮物守門員｜有怨必應">
+<meta property="og:description" content="預算守門員＋匿名願望清單。工單 #001，@re.yuan.tw">
+<title>交換禮物守門員</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 有怨必應 v2 客服中心。工單 #001：交換禮物（人情怨靈 #F8CFC4） */
+:root{
+  color-scheme:light;
+  --bg:#F4F5F7;        /* 冷白 */
+  --card:#FFFFFF;
+  --ink:#1C1F2A;       /* 墨 */
+  --ink2:#3A3F4E;
+  --muted:#5A6070;
+  --soft:#E6E9EE;
+  --line:#C3C9D2;
+  --red:#E8473A;       /* 通知紅點：只用在點 */
+  --chrome:linear-gradient(135deg,#FAFBFC 0%,#C3C9D2 38%,#EEF0F3 58%,#9AA2AE 100%);
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:500;font-size:16px;line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+.mono{font-family:var(--f-mono)}
+
+/* 頂部：客服中心列 */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:999px;
+  box-shadow:0 0 0 2px var(--ink);padding:10px 18px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:20px;line-height:1}
+.logo .colon{display:flex;flex-direction:column;gap:4px}
+.logo .colon i{width:6px;height:6px;border-radius:50%;background:var(--ink);display:block}
+.logo .colon i:first-child{background:var(--red)}
+.logo small{font-weight:700;font-size:14px;color:var(--muted);margin-left:8px}
+.inbox{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.badge{background:var(--red);color:#fff;font-family:var(--f-mono);font-weight:700;font-size:13px;min-width:24px;height:24px;
+  border-radius:12px;display:grid;place-items:center;padding:0 6px}
+.badge.done{background:var(--chrome);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:28px;box-shadow:0 0 0 2.5px var(--ink);padding:24px 20px}
+.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tno{font-family:var(--f-mono);font-weight:700;font-size:22px}
+.label{font-family:var(--f-mono);font-weight:500;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+
+/* 開場 */
+h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-spacing:-.02em;margin:18px 0 10px;text-wrap:balance}
+.lead{font-weight:700;font-size:1.05rem;color:var(--ink2);margin:0}
+.intro-body{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+.yy{display:block;width:118px;height:auto}
+.quote{background:var(--bg);border-radius:18px;padding:14px 16px;margin-top:18px;display:flex;flex-direction:column;gap:4px}
+.quote p{margin:0;font-weight:700;font-size:1rem;line-height:1.55}
+
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.tag{font-weight:900;font-size:14px;background:var(--c);color:var(--ink);padding:6px 14px;border-radius:999px}
+
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-body);font-weight:900;font-size:17px;
+  background:var(--ink);color:var(--bg);min-height:48px;padding:10px 24px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+body{margin:0}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.btn.sm{min-height:40px;font-size:15px;padding:6px 16px}
+.note{font-size:13px;color:var(--muted);margin:0}
+:root{--pink:#F8CFC4}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tab{appearance:none;border:0;cursor:pointer;font:900 16px var(--f-body);background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:18px;padding:12px 10px;text-align:left;line-height:1.3}
+.tab small{display:block;font:500 12px var(--f-mono);color:var(--muted);margin-bottom:2px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab[aria-selected="true"] small{color:var(--line)}
+.tab:first-child{transform:rotate(-1deg)}.tab:last-child{transform:rotate(.8deg)}
+h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
+.sub{font-weight:700;color:var(--ink2);margin:0 0 14px}
+.field{display:grid;gap:6px;margin:0 0 14px}
+.field>span{font-weight:900;font-size:15px}
+.in{font:700 17px var(--f-body);color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:14px;padding:10px 14px;width:100%}
+.in:focus{outline:none;border-color:var(--ink);background:#fff}
+.money{position:relative}.money .in{padding-left:44px;font-family:var(--f-mono)}
+.money::before{content:"NT$";position:absolute;left:12px;top:50%;transform:translateY(-50%);font:700 13px var(--f-mono);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:0;cursor:pointer;font:700 14px var(--f-body);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px}
+.chip[aria-pressed="true"]{background:var(--pink);box-shadow:0 0 0 2px var(--ink)}
+.reply{background:var(--card);border-radius:24px;box-shadow:0 0 0 2.5px var(--ink);padding:20px;position:relative;margin-top:4px}
+.reply::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;border-radius:24px 24px 0 0;background:var(--c,var(--pink))}
+.reply .re{font:700 13px var(--f-mono);color:var(--muted);margin-top:6px}
+.reply h3{font-weight:900;font-size:1.3rem;margin:4px 0 6px;line-height:1.3}
+.reply p{margin:0 0 8px}
+.meter{height:14px;background:var(--soft);border-radius:999px;overflow:hidden;margin:10px 0 4px;position:relative}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .3s}
+.meter.over i{background:var(--red)}
+.mrow{display:flex;justify-content:space-between;font:700 13px var(--f-mono);color:var(--muted)}
+.warn{background:var(--bg);border-radius:14px;padding:10px 12px;font-weight:700;font-size:14.5px;margin:8px 0 0}
+.warn b{font-weight:900}
+.stamp{display:inline-flex;align-items:center;gap:6px;background:var(--chrome);box-shadow:0 0 0 2px var(--ink);border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;transform:rotate(-4deg);margin-top:8px}
+.rows{display:grid;gap:8px;margin:0 0 10px}
+.r{display:grid;grid-template-columns:1fr 110px 36px;gap:8px;align-items:center}
+.r .in{font-size:15px;padding:8px 10px}
+.r .money .in{padding-left:40px}
+.x{appearance:none;border:0;background:var(--bg);border-radius:50%;width:36px;height:36px;cursor:pointer;font:900 18px var(--f-body);color:var(--muted)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.5;margin-top:12px}
+.consent input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wish{display:grid;gap:10px}
+.wish .w{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center}
+.wish .w b{font:700 15px var(--f-mono);color:var(--muted);text-align:center}
+.wcard{background:var(--card);border-radius:24px;box-shadow:0 0 0 2.5px var(--ink);padding:22px 20px;transform:rotate(-1deg)}
+.wcard ol{margin:8px 0 12px;padding-left:1.3em;font-weight:900;font-size:1.1rem}
+.wcard li{margin:4px 0}
+.wcard .no{background:var(--pink);border-radius:14px;padding:10px 12px;font-weight:700}
+.link{font:500 13px var(--f-mono);word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;color:var(--ink2)}
+.foot{text-align:center}
+.foot a{color:var(--ink);font-weight:900}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo"><span>Re</span><span class="colon" aria-hidden="true"><i></i><i></i></span><span>怨</span><small>客服中心</small></div>
+    <div class="inbox">工單 <span class="badge mono">#001</span></div>
+  </header>
+
+  <!-- 從願望清單連結打開時顯示 -->
+  <section id="view" hidden>
+    <div class="label">有人寄來一張願望清單（匿名）</div>
+    <div class="wcard" style="margin-top:10px">
+      <div class="ticket-head"><span class="tno">Re: 願望清單</span><span class="tag" style="--c:var(--pink)">人情</span></div>
+      <p class="sub" id="vBudget" style="margin:10px 0 0"></p>
+      <ol id="vList"></ol>
+      <div class="no" id="vNo"></div>
+      <p class="note" id="vHint" style="margin-top:10px"></p>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="vCopy" type="button">複製清單文字</button>
+      <a class="btn ghost" href="./#b" style="text-decoration:none">我也來寫一張</a>
+    </div>
+  </section>
+
+  <section id="main">
+    <div class="card">
+      <div class="ticket-head"><span class="tno">#001</span><span class="tag" style="--c:var(--pink)">人情怨靈</span></div>
+      <h1>交換禮物<br>守門員</h1>
+      <p class="lead">說好 500，有人送 1,200；說好用心，有人送家裡清出來的。這張工單幫你守住預算，也讓你匿名說出想要什麼。</p>
+    </div>
+
+    <div class="tabs" role="tablist" style="margin-top:16px">
+      <button class="tab" role="tab" id="tA" aria-selected="true" aria-controls="pA"><small>A・送禮的人</small>預算守門員</button>
+      <button class="tab" role="tab" id="tB" aria-selected="false" aria-controls="pB"><small>B・收禮的人</small>匿名願望清單</button>
+    </div>
+
+    <!-- A 預算守門員 -->
+    <div id="pA" role="tabpanel" aria-labelledby="tA" style="margin-top:16px;display:grid;gap:16px">
+      <div class="card">
+        <div class="label">A-1 這一攤</div>
+        <h2>這份禮物，會不會害到別人？</h2>
+        <p class="sub">填這攤的規定預算和你看中的禮物，怨怨幫你檢查。</p>
+        <label class="field"><span>這攤說好的預算</span><span class="money"><input class="in" id="budget" type="number" inputmode="numeric" min="0" placeholder="500"></span></label>
+        <label class="field"><span>你看中的禮物價格</span><span class="money"><input class="in" id="price" type="number" inputmode="numeric" min="0" placeholder="480"></span></label>
+        <div class="field"><span>它比較像哪一種？</span>
+          <div class="chips" id="kinds">
+            <button class="chip" type="button" data-k="use" aria-pressed="false">實用小物</button>
+            <button class="chip" type="button" data-k="bottle" aria-pressed="false">保溫杯／馬克杯</button>
+            <button class="chip" type="button" data-k="food" aria-pressed="false">吃的喝的</button>
+            <button class="chip" type="button" data-k="fun" aria-pressed="false">搞笑整人</button>
+            <button class="chip" type="button" data-k="cash" aria-pressed="false">現金／禮券</button>
+            <button class="chip" type="button" data-k="home" aria-pressed="false">家裡現成的</button>
+            <button class="chip" type="button" data-k="hand" aria-pressed="false">自己做的</button>
+          </div>
+        </div>
+        <button class="btn" id="checkBtn" type="button">送出檢查</button>
+        <div id="verdict" hidden style="margin-top:16px"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">A-2 這一季</div>
+        <h2>今年到底要送幾攤？</h2>
+        <p class="sub">班上、社團、公司、朋友，一攤一攤加起來才知道多痛。</p>
+        <div class="rows" id="rows"></div>
+        <div class="row"><button class="btn ghost sm" id="addRow" type="button">＋ 再加一攤</button></div>
+        <label class="field" style="margin-top:14px"><span>這一季交換禮物，你最多能花</span><span class="money"><input class="in" id="cap" type="number" inputmode="numeric" min="0" placeholder="1500"></span></label>
+        <div id="season" class="reply" style="--c:var(--soft)"></div>
+      </div>
+      <label class="consent" id="consentWrap" hidden><input type="checkbox" id="consent"><span>同意匿名提供這次的預算和檢查結果，幫怨怨做統計（不收名字、帳號）</span></label>
+    </div>
+
+    <!-- B 匿名願望清單 -->
+    <div id="pB" role="tabpanel" aria-labelledby="tB" hidden style="margin-top:16px;display:grid;gap:16px">
+      <div class="card">
+        <div class="label">B-1 寫給抽到你的人</div>
+        <h2>不想再收到第三個保溫杯？</h2>
+        <p class="sub">不用寫名字。寫好會變成一個連結，丟給主揪或貼在群組，抽到你的人點開就知道。</p>
+        <label class="field"><span>這攤預算</span><span class="money"><input class="in" id="wBudget" type="number" inputmode="numeric" min="0" placeholder="500"></span></label>
+        <div class="field"><span>我想要（寫 1～3 個）</span>
+          <div class="wish">
+            <label class="w"><b>1</b><input class="in" id="w1" maxlength="40" placeholder="例如：暖暖包、毛襪"></label>
+            <label class="w"><b>2</b><input class="in" id="w2" maxlength="40" placeholder="例如：好吃的零食"></label>
+            <label class="w"><b>3</b><input class="in" id="w3" maxlength="40" placeholder="例如：可以用的文具"></label>
+          </div>
+        </div>
+        <label class="field"><span>拜託不要</span><input class="in" id="wNo" maxlength="60" placeholder="例如：保溫杯、香氛蠟燭"></label>
+        <label class="field"><span>小提示（選填）</span><input class="in" id="wHint" maxlength="60" placeholder="例如：喜歡粉色、不吃辣"></label>
+        <button class="btn" id="makeBtn" type="button">產生願望連結</button>
+        <div id="made" hidden style="margin-top:16px;display:grid;gap:10px">
+          <div class="label">Re: 你的願望連結</div>
+          <div class="link" id="link"></div>
+          <div class="row"><button class="btn" id="copyLink" type="button">複製連結</button><button class="btn ghost" id="copyWish" type="button">複製文字版</button></div>
+          <p class="note">清單內容存在連結裡，沒有存在任何地方。拿到連結的人都看得到，所以不要寫個資。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="card foot">
+    <p class="note" style="font-size:14px;color:var(--ink2);font-weight:700">留言你今年抽到什麼，最慘的那張怨怨親自回。</p>
+    <p class="note" style="margin-top:6px">追蹤 <b class="mono" style="color:var(--ink)">@re.yuan.tw</b>・<a href="../">回到所有工單</a></p>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ENDPOINT='https://script.google.com/macros/s/AKfycbyjVzWfT-hryzdj0TFwlgELeVldXDCE2uRn8JxG9FXyh6AEDfpePuAb11j4EpEg6uTrJA/exec';
+const SID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function send(o){ if(!ENDPOINT) return; fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tool:'1',sid:SID,role:'',result:'p'},o))}).catch(()=>{}); }
+if(ENDPOINT) $('consentWrap').hidden=false;
+const fmt=n=>'NT$'+Math.round(n).toLocaleString('en-US');
+const num=el=>{const v=parseFloat(el.value);return isFinite(v)&&v>=0?v:NaN};
+function copy(t,btn){const done=()=>{const o=btn.textContent;btn.textContent='已複製';setTimeout(()=>btn.textContent=o,1400)};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,()=>fb())}else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
+
+/* 分頁 */
+function tab(b){ $('tA').setAttribute('aria-selected',!b); $('tB').setAttribute('aria-selected',b); $('pA').hidden=b; $('pB').hidden=!b; }
+$('tA').onclick=()=>tab(false); $('tB').onclick=()=>tab(true);
+
+/* A-1 單攤檢查 */
+let kind='';
+$('kinds').addEventListener('click',e=>{const c=e.target.closest('.chip'); if(!c) return;
+  const on=c.getAttribute('aria-pressed')!=='true';
+  document.querySelectorAll('#kinds .chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+  c.setAttribute('aria-pressed',on); kind=on?c.dataset.k:''; });
+const KIND={
+  bottle:'<b>保溫杯警報：</b>這是最常被吐槽「實用到沒感覺」的一類。如果一定要送，挑對方沒有的款式，或附一包好茶讓它變成一組。',
+  home:'<b>回收禮警報：</b>家裡現成的東西很容易被一眼看穿。真的要送，至少要全新、沒拆封、不是公司贈品，而且價值跟預算差不多。',
+  cash:'<b>現金／禮券：</b>最不會踩雷，但有人會覺得「沒誠意」。先問清楚這攤的規則能不能送，再附一張手寫小卡。',
+  fun:'<b>搞笑整人：</b>適合大家很熟的那攤。如果有不熟的人，記得準備「笑完還能用」的版本。',
+  food:'<b>吃的喝的：</b>不會變成抽屜裡的垃圾，算安全牌。注意保存期限，也別選太挑口味的。',
+  hand:'<b>自己做的：</b>心意滿分，但記得材料錢＋時間別超出預算太多，也別讓對方有回禮壓力。',
+  use:'<b>實用小物：</b>挑「冬天用得到、自己捨不得買」的，例如暖手寶、毛毯，收到的人比較會真的用。'
+};
+$('checkBtn').onclick=()=>{
+  const b=num($('budget')), p=num($('price')); const v=$('verdict');
+  if(!(b>0)||!(p>=0)){ v.hidden=false; v.innerHTML='<div class="warn">先填預算和禮物價格，怨怨才能檢查。</div>'; return; }
+  const r=p/b; let title,body,c,tag;
+  if(r>1.15){tag='over';c='#F8CFC4';title='超出預算 '+fmt(p-b)+'，壓力會換對方扛';
+    body='你送 '+fmt(p)+'，抽到你的人回禮時會覺得自己送太少。說好的預算是大家的安全線，超過不是大方，是讓別人下次更難做。';}
+  else if(r<0.7){tag='under';c='#F6E7A8';title='比預算少了 '+fmt(b-p)+'，可能會被看出來';
+    body='差太多的話，拆開時對方會默默比較。可以再加一個小東西湊到預算附近，例如零食或手寫卡。';}
+  else {tag='ok';c='#CDEBDD';title='剛剛好，守門員放行';
+    body='價格落在預算附近，不會讓人有壓力，也不會顯得小氣。';}
+  v.hidden=false;
+  v.innerHTML='<div class="reply" style="--c:'+c+'"><div class="re">Re: #001 這一攤 '+fmt(b)+'</div><h3>'+title+'</h3><p>'+body+'</p>'+
+    (kind?'<div class="warn">'+KIND[kind]+'</div>':'')+
+    '<span class="stamp">✓ 已回覆 Re:</span></div>';
+  if($('consent').checked) send({type:'story',story:'預算'+b+'｜價格'+p+'｜'+(kind||'未選')+'｜'+tag});
+};
+
+/* A-2 一季總計 */
+function addRow(name,amt){const d=document.createElement('div');d.className='r';
+  d.innerHTML='<input class="in" maxlength="20" placeholder="例如：班上" aria-label="哪一攤"><span class="money"><input class="in" type="number" inputmode="numeric" min="0" placeholder="500" aria-label="預算"></span><button class="x" type="button" aria-label="刪掉這攤">×</button>';
+  d.querySelector('input').value=name||''; d.querySelectorAll('input')[1].value=amt||'';
+  d.querySelector('.x').onclick=()=>{d.remove();season()}; d.addEventListener('input',season); $('rows').appendChild(d);}
+function season(){
+  let sum=0,n=0; document.querySelectorAll('#rows .r').forEach(r=>{const v=parseFloat(r.querySelectorAll('input')[1].value); if(v>0){sum+=v;n++}});
+  const cap=num($('cap')); const el=$('season');
+  if(!n){el.innerHTML='<div class="re">Re: 這一季</div><p style="margin:6px 0 0">加上每一攤的預算，怨怨幫你算總數。</p>';return;}
+  let h='<div class="re">Re: 這一季共 '+n+' 攤</div><h3>總共 '+fmt(sum)+'</h3>';
+  if(cap>0){const pct=sum/cap;h+='<div class="meter'+(pct>1?' over':'')+'"><i style="width:'+Math.min(100,pct*100)+'%"></i></div><div class="mrow"><span>已用 '+Math.round(pct*100)+'%</span><span>上限 '+fmt(cap)+'</span></div>';
+    h+=pct>1?'<div class="warn"><b>超過上限 '+fmt(sum-cap)+'。</b>可以退掉一攤、跟比較熟的那攤說好降預算，或改成一起吃飯不交換。</div>'
+            :'<div class="warn">還剩 '+fmt(cap-sum)+'。守住了，這季的錢包怨靈可以先睡。</div>';}
+  else h+='<p class="note">填上「最多能花」，就能看到用了幾成。</p>';
+  el.innerHTML=h;
+}
+addRow('班上',500); addRow('',''); $('addRow').onclick=()=>addRow(); $('cap').addEventListener('input',season); season();
+
+/* B 願望清單：內容編碼在網址 #w= 裡，不經過任何伺服器 */
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function wishText(o){return 'Re: 交換禮物願望清單（匿名）\n'+(o.b?'預算 '+fmt(o.b)+'\n':'')+o.w.map((x,i)=>(i+1)+'. '+x).join('\n')+(o.n?'\n拜託不要：'+o.n:'')+(o.h?'\n小提示：'+o.h:'')+'\n— 有怨必應客服中心 @re.yuan.tw';}
+let made=null;
+$('makeBtn').onclick=()=>{
+  const w=['w1','w2','w3'].map(i=>$(i).value.trim()).filter(Boolean);
+  if(!w.length){$('w1').focus();$('w1').placeholder='至少寫一個嘛';return;}
+  made={b:num($('wBudget'))||0,w,n:$('wNo').value.trim(),h:$('wHint').value.trim()};
+  const url=location.href.split('#')[0]+'#w='+enc(made);
+  $('link').textContent=url; $('made').hidden=false;
+  $('copyLink').onclick=()=>copy(url,$('copyLink')); $('copyWish').onclick=()=>copy(wishText(made)+'\n'+url,$('copyWish'));
+};
+function route(){
+  const m=location.hash.match(/^#w=([\w-]+)/);
+  if(!m){$('view').hidden=true;$('main').hidden=false;if(location.hash==='#b')tab(true);return;}
+  let o; try{o=dec(m[1]); if(!Array.isArray(o.w)) throw 0;}catch(e){$('view').hidden=true;$('main').hidden=false;return;}
+  $('main').hidden=true; $('view').hidden=false;
+  $('vBudget').textContent=o.b?'這攤預算 '+fmt(o.b):'';
+  $('vList').innerHTML=''; o.w.slice(0,3).forEach(x=>{const li=document.createElement('li');li.textContent=String(x).slice(0,40);$('vList').appendChild(li)});
+  $('vNo').textContent='拜託不要：'+(o.n?String(o.n).slice(0,60):'沒寫，代表都可以');
+  $('vHint').textContent=o.h?'小提示：'+String(o.h).slice(0,60):'';
+  $('vCopy').onclick=()=>copy(wishText(o),$('vCopy'));
+}
+window.addEventListener('hashchange',route); route();
+</script>
+</body>
+</html>
