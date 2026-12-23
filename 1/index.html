@@ -220,6 +220,7 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
 
   <div class="card foot">
     <p class="note" style="font-size:14px;color:var(--ink2);font-weight:700">留言你今年抽到什麼，最慘的那張怨怨親自回。</p>
+    <p class="note" style="margin-top:6px">本頁會匿名記錄「打開、用完、產生願望清單」這類次數和從哪裡點進來，不記名字和你填的內容。</p>
     <p class="note" style="margin-top:6px">追蹤 <b class="mono" style="color:var(--ink)">@re.yuan.tw</b>・<a href="../">回到所有工單</a></p>
   </div>
 </div>
@@ -230,7 +231,7 @@ const SID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-
 function send(o){ if(!ENDPOINT) return; fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tool:'1',sid:SID,role:'',result:'p'},o))}).catch(()=>{}); }
 if(ENDPOINT) $('consentWrap').hidden=false;
 /* 匿名計數：只記「發生了什麼事、從哪裡來」，不記任何填寫內容。COUNT=true 才啟用（要先經 Gisella 同意） */
-const COUNT=false;
+const COUNT=true;
 const SRC=(new URLSearchParams(location.search).get('utm_source')||(document.referrer?new URL(document.referrer).hostname:'direct')).slice(0,40);
 const CAMP=(new URLSearchParams(location.search).get('utm_campaign')||'').slice(0,40);
 const seen={};
