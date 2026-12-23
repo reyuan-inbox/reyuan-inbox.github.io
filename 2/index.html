@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="年終實拿試算｜有怨必應">
+<meta property="og:description" content="年終還沒入帳，就先被預約走幾成？工單 #002，@re.yuan.tw">
+<title>年終實拿試算</title>
+<meta name="claude:search" content="有怨必應的年終實拿試算。輸入月薪、年終月數和固定支出，估算預扣稅、二代健保補充保費後的實拿，以及被生活預約走幾成，產生工單收據分享卡。客服中心風格的手機頁面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F4F5F7;        /* 冷白 */
+  --card:#FFFFFF;
+  --ink:#1C1F2A;       /* 墨 */
+  --ink2:#3A3F4E;
+  --muted:#5A6070;
+  --soft:#E6E9EE;
+  --line:#C3C9D2;
+  --red:#E8473A;       /* 通知紅點：只用在點 */
+  --chrome:linear-gradient(135deg,#FAFBFC 0%,#C3C9D2 38%,#EEF0F3 58%,#9AA2AE 100%);
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:500;font-size:16px;line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+.mono{font-family:var(--f-mono)}
+
+/* 頂部：客服中心列 */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:999px;
+  box-shadow:0 0 0 2px var(--ink);padding:10px 18px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:20px;line-height:1}
+.logo .colon{display:flex;flex-direction:column;gap:4px}
+.logo .colon i{width:6px;height:6px;border-radius:50%;background:var(--ink);display:block}
+.logo .colon i:first-child{background:var(--red)}
+.logo small{font-weight:700;font-size:14px;color:var(--muted);margin-left:8px}
+.inbox{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.badge{background:var(--red);color:#fff;font-family:var(--f-mono);font-weight:700;font-size:13px;min-width:24px;height:24px;
+  border-radius:12px;display:grid;place-items:center;padding:0 6px}
+.badge.done{background:var(--chrome);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:28px;box-shadow:0 0 0 2.5px var(--ink);padding:24px 20px}
+.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tno{font-family:var(--f-mono);font-weight:700;font-size:22px}
+.label{font-family:var(--f-mono);font-weight:500;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+
+/* 開場 */
+h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-spacing:-.02em;margin:18px 0 10px;text-wrap:balance}
+.lead{font-weight:700;font-size:1.05rem;color:var(--ink2);margin:0}
+.intro-body{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+.yy{display:block;width:118px;height:auto}
+.quote{background:var(--bg);border-radius:18px;padding:14px 16px;margin-top:18px;display:flex;flex-direction:column;gap:4px}
+.quote p{margin:0;font-weight:700;font-size:1rem;line-height:1.55}
+
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.tag{font-weight:900;font-size:14px;background:var(--c);color:var(--ink);padding:6px 14px;border-radius:999px}
+
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-body);font-weight:900;font-size:17px;
+  background:var(--ink);color:var(--bg);min-height:48px;padding:10px 24px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+body{margin:0}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.btn.sm{min-height:40px;font-size:15px;padding:6px 16px}
+.note{font-size:13px;color:var(--muted);margin:0}
+:root{--pink:#F8CFC4}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{appearance:none;border:0;cursor:pointer;font:900 15px var(--f-body);background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:18px;padding:10px 10px;text-align:left;line-height:1.3}
+.tab small{display:block;font:500 12px var(--f-mono);color:var(--muted);margin-bottom:2px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab[aria-selected="true"] small{color:var(--line)}
+.tab:first-child{transform:rotate(-1deg)}.tab:last-child{transform:rotate(.8deg)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mode{appearance:none;border:0;cursor:pointer;background:var(--bg);color:var(--ink);border-radius:16px;padding:10px 6px;display:grid;gap:2px;text-align:center;font-family:var(--f-body)}
+.mode b{font-weight:900;font-size:16px}.mode span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.mode[aria-checked="true"]{background:var(--pink);box-shadow:0 0 0 2px var(--ink)}
+.ideas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.ideas li{background:var(--bg);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.ideas b{font-weight:900}.ideas span{font-size:14.5px;color:var(--ink2);font-weight:500}
+.ppl{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.ppl li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px;font-weight:700}
+.ppl input{width:20px;height:20px;accent-color:var(--ink)}
+.ppl li.done span{text-decoration:line-through;color:var(--muted)}
+.out{white-space:pre-wrap;font:500 14.5px/1.7 var(--f-body);background:var(--bg);border-radius:14px;padding:12px 14px;margin:0}
+.shot img{width:100%;height:auto;border-radius:16px;box-shadow:0 0 0 2px var(--ink);display:block;margin-top:12px}
+.next{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:20px;box-shadow:0 0 0 2px var(--ink);padding:14px 16px}
+.next b{font-weight:900}
+h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
+.sub{font-weight:700;color:var(--ink2);margin:0 0 14px}
+.field{display:grid;gap:6px;margin:0 0 14px}
+.field>span{font-weight:900;font-size:15px}
+.in{font:700 17px var(--f-body);color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:14px;padding:10px 14px;width:100%}
+.in:focus{outline:none;border-color:var(--ink);background:#fff}
+.money{position:relative}.money .in{padding-left:44px;font-family:var(--f-mono)}
+.money::before{content:"NT$";position:absolute;left:12px;top:50%;transform:translateY(-50%);font:700 13px var(--f-mono);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:0;cursor:pointer;font:700 14px var(--f-body);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px}
+.chip[aria-pressed="true"]{background:var(--pink);box-shadow:0 0 0 2px var(--ink)}
+.reply{background:var(--card);border-radius:24px;box-shadow:0 0 0 2.5px var(--ink);padding:20px;position:relative;margin-top:4px}
+.reply::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;border-radius:24px 24px 0 0;background:var(--c,var(--pink))}
+.reply .re{font:700 13px var(--f-mono);color:var(--muted);margin-top:6px}
+.reply h3{font-weight:900;font-size:1.3rem;margin:4px 0 6px;line-height:1.3}
+.reply p{margin:0 0 8px}
+.meter{height:14px;background:var(--soft);border-radius:999px;overflow:hidden;margin:10px 0 4px;position:relative}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .3s}
+.meter.over i{background:var(--red)}
+.mrow{display:flex;justify-content:space-between;font:700 13px var(--f-mono);color:var(--muted)}
+.warn{background:var(--bg);border-radius:14px;padding:10px 12px;font-weight:700;font-size:14.5px;margin:8px 0 0}
+.warn b{font-weight:900}
+.stamp{display:inline-flex;align-items:center;gap:6px;background:var(--chrome);box-shadow:0 0 0 2px var(--ink);border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;transform:rotate(-4deg);margin-top:8px}
+.rows{display:grid;gap:8px;margin:0 0 10px}
+.r{display:grid;grid-template-columns:1fr 110px 36px;gap:8px;align-items:center}
+.r .in{font-size:15px;padding:8px 10px}
+.r .money .in{padding-left:40px}
+.x{appearance:none;border:0;background:var(--bg);border-radius:50%;width:36px;height:36px;cursor:pointer;font:900 18px var(--f-body);color:var(--muted)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.5;margin-top:12px}
+.consent input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wish{display:grid;gap:10px}
+.wish .w{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center}
+.wish .w b{font:700 15px var(--f-mono);color:var(--muted);text-align:center}
+.wcard{background:var(--card);border-radius:24px;box-shadow:0 0 0 2.5px var(--ink);padding:22px 20px;transform:rotate(-1deg)}
+.wcard ol{margin:8px 0 12px;padding-left:1.3em;font-weight:900;font-size:1.1rem}
+.wcard li{margin:4px 0}
+.wcard .no{background:var(--pink);border-radius:14px;padding:10px 12px;font-weight:700}
+.link{font:500 13px var(--f-mono);word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;color:var(--ink2)}
+.foot{text-align:center}
+.foot a{color:var(--ink);font-weight:900}
+
+:root{--gold:#F6E7A8}
+.steps{display:grid;gap:16px}
+.mrow2{display:flex;flex-wrap:wrap;gap:8px}
+.chip.mon{font-family:var(--f-mono)}
+.chip[aria-pressed="true"].mon{background:var(--gold)}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) 136px 36px;gap:8px;align-items:center}
+.exp .in{font-size:15px;padding:8px 10px}.exp .money .in{padding-left:40px}
+.big{font:700 clamp(2rem,9vw,2.6rem)/1.1 var(--f-mono);margin:4px 0}
+.bar{display:flex;height:22px;border-radius:999px;overflow:hidden;box-shadow:0 0 0 2px var(--ink);margin:12px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:grid;gap:4px;font-size:14px;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--d);margin-right:6px;box-shadow:0 0 0 1.5px var(--ink)}
+.lines{display:grid;gap:6px;margin:10px 0}
+.lines div{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.lines div span:last-child{font-family:var(--f-mono)}
+.lines .minus span:last-child{color:var(--muted)}
+.src{font-size:12.5px;color:var(--muted);line-height:1.6}
+.src a{color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo"><span>Re</span><span class="colon" aria-hidden="true"><i></i><i></i></span><span>怨</span><small>客服中心</small></div>
+    <div class="inbox">工單 <span class="badge mono">#002</span></div>
+  </header>
+
+  <div class="card">
+    <div class="ticket-head"><span class="tno">#002</span><span class="tag" style="--c:var(--gold)">錢包怨靈</span></div>
+    <h1>年終還沒入帳，<br>先被預約走幾成？</h1>
+    <p class="lead">填月薪、年終幾個月、每月固定要付的錢，怨怨幫你算實拿多少、真正能自由花多少。</p>
+  </div>
+
+  <div class="steps">
+    <div class="card">
+      <div class="label">1 / 3 年終</div>
+      <label class="field"><span>月薪（稅前）</span><span class="money"><input class="in" id="sal" type="number" inputmode="numeric" min="0" placeholder="35000"></span></label>
+      <div class="field"><span>年終幾個月？</span>
+        <div class="mrow2" id="months">
+          <button class="chip mon" type="button" data-v="0.5" aria-pressed="false">0.5</button>
+          <button class="chip mon" type="button" data-v="1" aria-pressed="true">1</button>
+          <button class="chip mon" type="button" data-v="1.5" aria-pressed="false">1.5</button>
+          <button class="chip mon" type="button" data-v="2" aria-pressed="false">2</button>
+          <button class="chip mon" type="button" data-v="3" aria-pressed="false">3</button>
+          <input class="in" id="monOther" type="number" inputmode="decimal" min="0" step="0.1" placeholder="其他" style="width:90px;padding:6px 10px;font-size:15px" aria-label="其他月數">
+        </div>
+      </div>
+      <label class="field" style="margin:0"><span>或直接填年終金額（選填）</span><span class="money"><input class="in" id="amt" type="number" inputmode="numeric" min="0" placeholder="填了就用這個"></span></label>
+    </div>
+
+    <div class="card">
+      <div class="label">2 / 3 已經被預約的錢</div>
+      <p class="sub" style="margin-bottom:10px">年終一入帳就要拿去付的：卡費、要還的錢、孝親、過年紅包……</p>
+      <div class="rows" id="rows"></div>
+      <button class="btn ghost sm" id="addRow" type="button">＋ 再加一筆</button>
+    </div>
+
+    <div class="card">
+      <div class="label">3 / 3 Re: 你的年終</div>
+      <div id="out"><p class="note">先填月薪，結果會自動出來。</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="src"><b>怎麼算的（不是報稅結果）</b><br>
+    ・預扣稅：年終屬「非每月給付之薪資」，單次給付達起扣標準就預扣 5%；115 年度起扣標準是 90,501 元（<a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/withheld-rule/rule/NM11BZY">財政部稅務入口網</a>）。116 年度的標準截至 2026/12/24 查不到，先用 115 年度。預扣不是最後的稅，報稅時多退少補。<br>
+    ・二代健保補充保費：全年累計獎金超過「當月投保金額 4 倍」的部分 × 2.11%（<a href="https://www.nhi.gov.tw/ch/dl-85340-4e58804757e24feda5bf27f429fbbdbc-1.pdf">健保署說明</a>）。這裡用月薪當投保金額、假設今年沒有領過其他獎金，所以只是估算。<br>
+    ・勞保、勞退不從年終扣。實際入帳以公司薪資單為準。</p>
+  </div>
+
+  <div class="card foot">
+    <p class="note" style="font-size:14px;color:var(--ink2);font-weight:700">留言你的年終被預約走幾成，最慘的那張怨怨親自回。</p>
+    <p class="note" style="margin-top:6px">追蹤 <b class="mono" style="color:var(--ink)">@re.yuan.tw</b>・<a href="../">回到所有工單</a></p>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>'NT$'+Math.round(n).toLocaleString('en-US');
+const num=el=>{const v=parseFloat(el.value);return isFinite(v)&&v>=0?v:0};
+const TH=90501, TAX=0.05, NHI=0.0211;
+let mon=1;
+$('months').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#months .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));mon=parseFloat(c.dataset.v);$('monOther').value='';calc();});
+$('monOther').addEventListener('input',()=>{const v=parseFloat($('monOther').value);if(v>=0){mon=v;document.querySelectorAll('#months .chip').forEach(x=>x.setAttribute('aria-pressed','false'));}calc();});
+function addRow(n,a){const d=document.createElement('div');d.className='exp';
+  d.innerHTML='<input class="in" maxlength="16" aria-label="項目"><span class="money"><input class="in" type="number" inputmode="numeric" min="0" aria-label="金額"></span><button class="x" type="button" aria-label="刪掉">×</button>';
+  const [i1,i2]=d.querySelectorAll('input');i1.value=n||'';i1.placeholder='例如：卡費';i2.value=a||'';i2.placeholder='0';
+  d.querySelector('.x').onclick=()=>{d.remove();calc()};d.addEventListener('input',calc);$('rows').appendChild(d);}
+addRow('卡費','');addRow('孝親／過年紅包','');addRow('','');
+$('addRow').onclick=()=>addRow();
+['sal','amt'].forEach(i=>$(i).addEventListener('input',calc));
+function calc(){
+  const sal=num($('sal'));const amt=num($('amt'));const bonus=amt>0?amt:sal*mon;
+  if(!(bonus>0)){$('out').innerHTML='<p class="note">先填月薪，結果會自動出來。</p>';return;}
+  const tax=bonus>=TH?Math.round(bonus*TAX):0;
+  const nhi=sal>0?Math.max(0,Math.round((bonus-sal*4)*NHI)):0;
+  const net=bonus-tax-nhi;
+  let booked=0;const items=[];document.querySelectorAll('#rows .exp').forEach(r=>{const [a,b]=r.querySelectorAll('input');const v=parseFloat(b.value);if(v>0){booked+=v;items.push([a.value.trim()||'其他',v])}});
+  const free=net-booked;const pct=net>0?Math.min(999,Math.round(booked/net*100)):0;
+  const verdict=pct>=100?['還沒入帳就透支了','預約的錢比年終還多 '+fmt(-free)+'，這筆年終只是過路財神。']:
+    pct>=70?['被預約走 '+pct+'%，年終只是過個水','能自由花的只剩 '+fmt(free)+'。先把要付的錢分到另一個帳戶，剩下的才是你的。']:
+    pct>=30?['被預約走 '+pct+'%，還有得救','還剩 '+fmt(free)+' 可以自由花。建議先撥一成存起來，再犒賞自己。']:
+    ['只被預約走 '+pct+'%，這筆是真的年終','有 '+fmt(free)+' 可以自由花。先存一點，剩下的放心花。'];
+  const sh=net>0?Math.min(1,booked/net):1;
+  let h='<div class="label">預估實拿</div><div class="big">'+fmt(net)+'</div>'+
+   '<div class="lines"><div><span>年終總額</span><span>'+fmt(bonus)+'</span></div>'+
+   '<div class="minus"><span>預扣稅 5%'+(tax?'':'（未達起扣，免扣）')+'</span><span>−'+fmt(tax)+'</span></div>'+
+   '<div class="minus"><span>二代健保補充保費（估）'+(sal>0?'':'：要填月薪才算')+'</span><span>−'+fmt(nhi)+'</span></div></div>'+
+   '<div class="bar" aria-hidden="true"><i style="width:'+sh*100+'%;background:var(--ink)"></i><i style="width:'+(1-sh)*100+'%;background:var(--gold)"></i></div>'+
+   '<div class="legend"><span style="--d:var(--ink)">已被預約 '+fmt(Math.min(booked,net))+'</span><span style="--d:var(--gold)">可以自由花 '+fmt(Math.max(0,free))+'</span></div>'+
+   '<div class="reply" style="--c:var(--gold);margin-top:14px"><div class="re">Re: #002 你的年終</div><h3></h3><p></p><span class="stamp">✓ 已回覆 Re:</span><div class="shot" id="shot"></div><p class="note" style="margin-top:8px">長按（手機）或按右鍵（電腦）就能存下這張卡。</p></div>';
+  $('out').innerHTML=h;$('out').querySelector('h3').textContent=verdict[0];$('out').querySelector('.reply p').textContent=verdict[1];
+  clearTimeout(calc.t);calc.t=setTimeout(()=>makeShot({bonus,tax,nhi,net,booked,free,pct,verdict,items}).then(u=>{if(u&&$('shot')){$('shot').innerHTML='';const i=new Image();i.src=u;i.alt='年終收據：'+verdict[0];$('shot').appendChild(i)}}),500);
+}
+async function makeShot(d){
+  try{await document.fonts.load('900 60px "Noto Sans TC"',d.verdict.join('')+'客服中心工單收據年終總額預扣稅補充保費預估實拿已被預約可以自由花狀態判定'+d.items.map(x=>x[0]).join(''));await document.fonts.load('500 28px "JetBrains Mono"','SERVICE RECEIPT NT$0123456789#,-/%');}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(!x)return null;
+  const INK='#1C1F2A',MU='#5A6070',F='"Noto Sans TC",sans-serif',M='"JetBrains Mono",monospace',X=130,Y=40,RW=820,RH=1230,L=X+56,R=X+RW-56;
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  const dash=y=>{x.save();x.setLineDash([14,10]);x.lineWidth=3;x.strokeStyle='#C3C9D2';x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.restore()};
+  const kv=(k,v,y,b)=>{x.fillStyle=MU;x.font='500 28px '+M;x.textAlign='left';x.fillText(k,L,y);x.fillStyle=INK;x.font=(b?'700 40px ':'700 32px ')+M;x.textAlign='right';x.fillText(v,R,y);x.textAlign='left'};
+  const wrapT=(t,mw)=>{const o=[];let l='';for(const ch of t){if(x.measureText(l+ch).width>mw&&l){if('。，、；：！？'.includes(ch)&&l.length>1){o.push(l.slice(0,-1));l=l.slice(-1)+ch}else{o.push(l);l=ch}}else l+=ch}if(l)o.push(l);return o};
+  x.fillStyle='#F4F5F7';x.fillRect(0,0,W,H);x.save();x.translate(W/2,H/2);x.rotate(-0.012);x.translate(-W/2,-H/2);
+  x.beginPath();x.moveTo(X,Y);x.lineTo(X+RW,Y);x.lineTo(X+RW,Y+RH);const n=26,st=RW/n;for(let k=n;k>0;k--){x.lineTo(X+(k-.5)*st,Y+RH+18);x.lineTo(X+(k-1)*st,Y+RH)}x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke();
+  x.font='900 50px '+F;const w1=x.measureText('Re').width,w2=x.measureText('怨').width;x.font='700 34px '+F;const w3=x.measureText('客服中心').width;
+  let hx=W/2-(w1+26+w2+18+w3)/2;x.fillStyle=INK;x.font='900 50px '+F;x.fillText('Re',hx,Y+92);hx+=w1+13;x.fillStyle='#E8473A';x.beginPath();x.arc(hx,Y+64,6.5,0,7);x.fill();x.fillStyle=INK;x.beginPath();x.arc(hx,Y+84,6.5,0,7);x.fill();hx+=13;
+  x.fillText('怨',hx,Y+92);hx+=w2+18;x.fillStyle=MU;x.font='700 34px '+F;x.fillText('客服中心',hx,Y+90);x.textAlign='center';x.font='500 26px '+M;x.fillText('工單收據 ・ SERVICE RECEIPT',W/2,Y+138);x.textAlign='left';
+  dash(Y+170);let y=Y+225;const dt=new Date();
+  kv('工單','#002-'+String(Math.floor(1000+Math.random()*9000))+' ・ '+(dt.getMonth()+1)+'/'+dt.getDate(),y);y+=56;
+  kv('年終總額',fmt(d.bonus),y);y+=52;kv('預扣稅',(d.tax?'−':'')+fmt(d.tax),y);y+=52;kv('補充保費(估)',(d.nhi?'−':'')+fmt(d.nhi),y);y+=60;kv('預估實拿',fmt(d.net),y,1);
+  y+=40;dash(y);y+=60;
+  const sh=d.net>0?Math.min(1,d.booked/d.net):1;rr(L,y-30,R-L,40,20);x.save();x.clip();x.fillStyle=INK;x.fillRect(L,y-30,(R-L)*sh,40);x.fillStyle='#F6E7A8';x.fillRect(L+(R-L)*sh,y-30,(R-L)*(1-sh),40);x.restore();rr(L,y-30,R-L,40,20);x.lineWidth=3;x.strokeStyle=INK;x.stroke();
+  y+=56;kv('已被預約',d.pct+'%',y);y+=52;kv('可以自由花',fmt(Math.max(0,d.free)),y);
+  y+=40;dash(y);y+=56;x.fillStyle=MU;x.font='500 26px '+M;x.fillText('判定',L,y);
+  y+=60;x.fillStyle=INK;x.font='900 46px '+F;wrapT(d.verdict[0],R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=60});
+  x.font='700 30px '+F;x.fillStyle='#3A3F4E';wrapT(d.verdict[1],R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=44});
+  y+=24;dash(y);y+=54;x.fillStyle=MU;x.font='500 28px '+M;x.fillText('狀態',L,y);const sy=y-10;
+  y+=36;let r=Math.round(d.bonus)%233280,bx=L;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280};x.fillStyle=INK;while(bx<R-6){const bw=2+Math.floor(rnd()*7);if(rnd()>.35)x.fillRect(bx,y,bw,42);bx+=bw+2}
+  y+=72;x.fillStyle=MU;x.font='500 24px '+M;x.fillText('@re.yuan.tw ・ 估算，非報稅結果',L,y);
+  x.restore();x.save();x.translate(R-130,sy);x.rotate(-0.08);rr(-160,-42,320,84,42);const g=x.createLinearGradient(-160,-42,160,42);g.addColorStop(0,'#FAFBFC');g.addColorStop(.4,'#C3C9D2');g.addColorStop(.6,'#EEF0F3');g.addColorStop(1,'#9AA2AE');x.fillStyle=g;x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke();
+  x.strokeStyle=INK;x.lineWidth=6;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(-120,2);x.lineTo(-106,16);x.lineTo(-84,-10);x.stroke();x.fillStyle=INK;x.font='900 34px '+F;x.fillText('已回覆 Re:',-68,13);x.restore();
+  try{return cv.toDataURL('image/png')}catch(e){return null}
+}
+}
+</script>
+</body>
+</html>
