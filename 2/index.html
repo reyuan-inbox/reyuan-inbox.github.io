@@ -234,10 +234,14 @@ function calc(){
   const net=bonus-tax-nhi;
   let booked=0;const items=[];document.querySelectorAll('#rows .exp').forEach(r=>{const [a,b]=r.querySelectorAll('input');const v=parseFloat(b.value);if(v>0){booked+=v;items.push([a.value.trim()||'其他',v])}});
   const free=net-booked;const pct=net>0?Math.min(999,Math.round(booked/net*100)):0;
-  const verdict=pct>=100?['還沒入帳就透支了','預約的錢比年終還多 '+fmt(-free)+'，這筆年終只是過路財神。']:
-    pct>=70?['被預約走 '+pct+'%，年終只是過個水','能自由花的只剩 '+fmt(free)+'。先把要付的錢分到另一個帳戶，剩下的才是你的。']:
-    pct>=30?['被預約走 '+pct+'%，還有得救','還剩 '+fmt(free)+' 可以自由花。建議先撥一成存起來，再犒賞自己。']:
-    ['只被預約走 '+pct+'%，這筆是真的年終','有 '+fmt(free)+' 可以自由花。先存一點，剩下的放心花。'];
+  const F=fmt(Math.max(0,free));
+  const verdict=pct>=150?['本中心宣告：你的年終是負數','預約的錢比年終多 '+fmt(-free)+'。這不是年終，是年終的分期付款。唉——先付最急的那筆，其他找對方商量分期。']:
+    pct>=100?['還沒入帳就透支，過路財神本神','錢在你帳戶停留的時間，比你看完這張卡還短。唉——先別再加新的預約，止血要緊。']:
+    pct>=70?['被預約走 '+pct+'%，年終只是過個水','帳戶：收到。帳戶：轉走。剩 '+F+' 能自由花，馬上移到另一個帳戶，不然月底連它也被預約。']:
+    pct>=50?['被預約走 '+pct+'%，年終被對半砍','一半拿去還卡費和人情，你自己分到一句「辛苦了」。唉——剩 '+F+'，先撥一成存起來。']:
+    pct>=30?['被預約走 '+pct+'%，還有得救','還剩 '+F+' 可以自由花。建議先撥一成存起來，再犒賞自己。']:
+    pct>=10?['只被預約 '+pct+'%，本中心有點嫉妒','有 '+F+' 可以自由花。先存三成，剩下的犒賞自己，別一個週末就花光。']:
+    ['幾乎沒被預約？你是來炫耀的吧','本中心收到 '+F+' 的自由，唉——好羨慕。存一半起來，下個月的你會感謝現在的你。'];
   const sh=net>0?Math.min(1,booked/net):1;
   let h='<div class="label">預估實拿</div><div class="big">'+fmt(net)+'</div>'+
    '<div class="lines"><div><span>年終總額</span><span>'+fmt(bonus)+'</span></div>'+
