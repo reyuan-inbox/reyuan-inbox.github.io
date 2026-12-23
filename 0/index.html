@@ -79,6 +79,11 @@ h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-s
 .facts span{display:flex;align-items:center;gap:6px}
 .facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
 .note{font-size:13px;color:var(--muted);margin:0}
+.yiji{display:grid;gap:6px;margin:0}
+.yiji p{margin:0;display:flex;gap:10px;align-items:baseline;font-weight:700}
+.yiji b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;background:var(--ink);color:var(--bg)}
+.yiji p+p b{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.chant{margin:10px 0 0;font-weight:900;font-size:15px;border-top:2px dashed rgba(28,31,42,.25);padding-top:8px}
 .tickets{display:grid;gap:10px;margin:6px 0 4px}
 .tk{display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border-radius:18px;box-shadow:0 0 0 2px var(--ink);padding:12px 14px;line-height:1.45}
 .tk b{font-weight:900}.tk span{font-size:14px;color:var(--muted);font-weight:700}
@@ -244,12 +249,14 @@ h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:
       </div>
       <p class="hi" id="rStuck"></p>
       <div class="poem">
-        <span class="label">怨怨的回信</span>
+        <span class="label">怨怨的籤詩</span>
         <p id="rPoem"></p>
       </div>
+      <div class="yiji"><p><b>宜</b><span id="rYi"></span></p><p><b>忌</b><span id="rJi"></span></p></div>
       <div class="fix">
         <span class="label">解法・如果…就…</span>
         <p id="rIf"></p>
+        <p class="chant" id="rChant"></p>
       </div>
       <div class="tickets" id="rTicket"></div>
       <div id="cardHolder"><div class="loading">回信卡製作中…</div></div>
@@ -459,6 +466,17 @@ function ticketFor(r,k){
   if(k==='t') return r==='student'?'003':null;
   return null;
 }
+/* 廟口梗：籤等、宜忌、敕令（好笑但看得懂，最後還是落到解法） */
+const YIJI={
+ m:['記帳、想買的先放三天','半夜開購物車、說「反正都買了」'],
+ t:['手機放遠、一次只做一件','「再滑五分鐘就好」'],
+ p:['先定人情預算再赴約','「大家包多少我就包多少」'],
+ w:['白紙黑字、寄信留底','口頭答應、默默做完沒人知道'],
+ s:['先做 15 分鐘再說','等準備好、拿別人的精華比自己']
+};
+function gradeFor(sp){const n=answers.filter(k=>k===sp.key).length;
+  return n>=5?['下下籤','怨氣純度 100%']:n===4?['下籤','怨氣純度 80%']:n===3?['中籤','還有得救']:['中平籤','雜怨體質'];}
+function chantFor(sp){return '照上面做三天，'+sp.name+'速速退散，急急如律令！';}
 function textFor(sp){const x=(ROLE_TXT[role]||{})[sp.key];return x?{stuck:x[0],ifthen:x[1]}:{stuck:sp.stuck,ifthen:sp.ifthen};}
 function renderTicket(sp){
   const no=ticketFor(role,sp.key), live=TOOLS['001'];
@@ -475,7 +493,8 @@ function showResult(sp, cardPromise){
   $('result').style.setProperty('--c', sp.color);
   $('rName').textContent=sp.name;
   $('rTag').textContent=sp.name; $('rTag').style.setProperty('--c', sp.color);
-  $('rNo').textContent='分類 '+sp.n+' / 5';
+  const G=gradeFor(sp); $('rNo').textContent=G[0]+'・'+G[1];
+  $('rYi').textContent=YIJI[sp.key][0]; $('rJi').textContent=YIJI[sp.key][1]; $('rChant').textContent=chantFor(sp);
   const TX=textFor(sp); renderTicket(sp);
   $('rStuck').textContent='你卡住的事：'+TX.stuck+'。';
   $('rPoem').innerHTML=sp.poem.map(l=>l).join('，<br>')+'。';
@@ -489,12 +508,12 @@ function showResult(sp, cardPromise){
     img.alt='工單收據：Re: #000 你是'+sp.name+'。'+TX.stuck+'。'+TX.ifthen;
     $('cardHolder').innerHTML=''; $('cardHolder').appendChild(img);
   }).catch(()=>{ $('cardHolder').innerHTML='<div class="loading">回信卡做不出來，請按「再填一次」重試。</div>'; });
-  $('copyBtn').onclick=()=>copyText('Re: #000 我是「'+sp.name+'」\n'+sp.poem.slice(0,2).join('，')+'；'+sp.poem.slice(2).join('，')+'\n'+TX.ifthen+'\n— 有怨必應客服中心 @re.yuan.tw');
+  $('copyBtn').onclick=()=>copyText('Re: #000 我是「'+sp.name+'」｜'+gradeFor(sp).join('・')+'\n'+sp.poem.slice(0,2).join('，')+'；'+sp.poem.slice(2).join('，')+'\n宜：'+YIJI[sp.key][0]+'｜忌：'+YIJI[sp.key][1]+'\n'+TX.ifthen+'\n'+chantFor(sp)+'\n— 有怨必應客服中心 @re.yuan.tw');
 }
 
 /* ===== 回信卡（1080×1350，IG 直式），照設計稿「貼文 2／Re: 回信」 ===== */
 async function loadFonts(sp){
-  const t='Re怨客服中心寄件者收件者你#000你是'+sp.name+sp.stuck+sp.poem.join('')+sp.ifthen+'怨怨的回信解法如果就已回覆留言下一張工單可能就是你的怨@re.yuan.tw好玩的分類不是心理測驗：<>，。・0123456789/';
+  const t='Re怨客服中心寄件者收件者你#000你是'+sp.name+sp.stuck+sp.poem.join('')+sp.ifthen+'宜忌籤等下上中平純度雜怨體質還有得救急急如律令退散速照做三天'+'怨怨的回信解法如果就已回覆留言下一張工單可能就是你的怨@re.yuan.tw好玩的分類不是心理測驗：<>，。・0123456789/';
   try{ await Promise.all([document.fonts.load('900 60px "Noto Sans TC"',t),document.fonts.load('700 40px "Noto Sans TC"',t),
     document.fonts.load('500 30px "Noto Sans TC"',t),document.fonts.load('500 24px "JetBrains Mono"',t),document.fonts.load('700 40px "JetBrains Mono"',t)]); }catch(e){}
 }
@@ -522,7 +541,7 @@ async function makeCard(sp){
       await document.fonts.load('500 28px "JetBrains Mono"','SERVICE RECEIPT 0123456789#/-');}catch(e){}
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const MUTED='#5A6070',INK2='#3A3F4E',RED='#E8473A';const B='"Noto Sans TC",sans-serif', M='"JetBrains Mono",monospace';
-  const X=130,Y=56,RW=820,RH=1180,L=X+56,R=X+RW-56;
+  const X=130,Y=28,RW=820,RH=1262,L=X+56,R=X+RW-56;
   x.save();x.translate(W/2,H/2);x.rotate(-0.012);x.translate(-W/2,-H/2);
   receiptBase(x,W,H,X,Y,RW,RH);
   // 抬頭
@@ -535,27 +554,32 @@ async function makeCard(sp){
   const d=new Date(),ds=d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
   const no='#000-'+String(Math.floor(1000+Math.random()*9000));
   let y=Y+225;
-  kv(x,'工單',no,L,R,y);y+=52;kv(x,'日期',ds,L,R,y);y+=52;kv(x,'身分',ROLE_NAME[role]||'—',L,R,y);y+=52;
+  const G=gradeFor(sp);kv(x,'工單',no+' ・ '+ds.slice(5),L,R,y);y+=52;kv(x,'籤等',G[0]+'・'+G[1],L,R,y);y+=52;
   x.fillStyle=MUTED;x.font='500 28px '+M;x.fillText('分類',L,y);
-  x.font='900 32px '+B;const tw=x.measureText(sp.name).width+40;rr(x,R-tw,y-36,tw,50,25);x.fillStyle=sp.color;x.fill();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke();
+  x.font='900 32px '+B;const tw=x.measureText(sp.name).width+40;x.fillStyle=INK;x.font='700 32px '+B;x.textAlign='right';x.fillText((ROLE_NAME[role]||'')+' ・',R-tw-12,y);x.textAlign='left';x.font='900 32px '+B;rr(x,R-tw,y-36,tw,50,25);x.fillStyle=sp.color;x.fill();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke();
   x.fillStyle=INK;x.textAlign='right';x.fillText(sp.name,R-20,y);x.textAlign='left';
   y+=40;dashed(x,L,R,y);
   // 問題描述
-  y+=56;x.fillStyle=MUTED;x.font='500 26px '+M;x.fillText('問題描述',L,y);
-  y+=50;x.fillStyle=INK;x.font='700 36px '+B;wrap(x,TX.stuck+'。',R-L).slice(0,3).forEach(l=>{x.fillText(l,L,y);y+=52});
+  y+=48;x.fillStyle=MUTED;x.font="500 26px "+M;x.fillText("問題描述",L,y);
+  y+=50;x.fillStyle=INK;x.font='700 36px '+B;wrap(x,TX.stuck+'。',R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=52});
   // 回信
-  y+=26;x.fillStyle=MUTED;x.font='500 26px '+M;x.fillText('怨怨的回信',L,y);
+  y+=20;x.fillStyle=MUTED;x.font='500 26px '+M;x.fillText('怨怨的籤詩',L,y);
   y+=52;x.fillStyle=INK2;x.font='700 34px '+B;x.fillText(sp.poem[0]+'，'+sp.poem[1]+'；',L,y);y+=50;x.fillText(sp.poem[2]+'，'+sp.poem[3]+'。',L,y);
+  // 宜忌
+  y+=50;[["宜",YIJI[sp.key][0],0],['忌',YIJI[sp.key][1],1]].forEach(([k,v,i])=>{x.beginPath();x.arc(L+20,y-11,22,0,7);x.fillStyle=i?'#fff':INK;x.fill();x.lineWidth=3;x.strokeStyle=INK;x.stroke();
+    x.fillStyle=i?INK:'#fff';x.font='900 26px '+B;x.textAlign='center';x.fillText(k,L+20,y-2);x.textAlign='left';x.fillStyle=INK;x.font='700 30px '+B;x.fillText(v,L+58,y);y+=54;});
+  y-=14;
   // 處理方式
-  y+=40;const lines=(x.font='900 36px '+B,wrap(x,TX.ifthen,R-L-60).slice(0,3));const bh=86+lines.length*52;
+  y+=40;const lines=(x.font='900 36px '+B,wrap(x,TX.ifthen,R-L-60).slice(0,2));const bh=80+lines.length*50+48;
   rr(x,L,y,R-L,bh,24);x.fillStyle=sp.color;x.fill();
   x.fillStyle=INK2;x.font='500 24px '+M;x.fillText('處理方式・如果…就…',L+30,y+44);
-  x.fillStyle=INK;x.font='900 36px '+B;lines.forEach((l,i)=>x.fillText(l,L+30,y+96+i*52));
-  y+=bh+40;dashed(x,L,R,y);
+  x.fillStyle=INK;x.font='900 36px '+B;lines.forEach((l,i)=>x.fillText(l,L+30,y+92+i*50));
+  x.font='900 28px '+B;x.fillText('急急如律令！'+sp.short+'怨靈退散',L+30,y+92+lines.length*50+8);
+  y+=bh+34;dashed(x,L,R,y);
   // 狀態＋條碼
-  y+=60;x.fillStyle=MUTED;x.font='500 28px '+M;x.fillText('狀態',L,y);const stampY=y-10;
-  y+=50;barcode(x,L,y,R-L,72,sp.n*7919+(d.getDate()));
-  y+=110;x.fillStyle=MUTED;x.font='500 24px '+M;x.textAlign='center';x.fillText('@re.yuan.tw ・ 留言你是哪一隻',W/2,y);x.textAlign='left';
+  y+=54;x.fillStyle=MUTED;x.font='500 28px '+M;x.fillText('狀態',L,y);const stampY=y-10;
+  y+=40;barcode(x,L,y,R-L,42,sp.n*7919+(d.getDate()));
+  y+=70;x.fillStyle=MUTED;x.font="500 24px "+M;x.fillText("@re.yuan.tw ・ 留言你抽到哪一籤",L,y);x.textAlign='left';
   x.restore();
   // 銀章
   x.save();x.translate(R-130,stampY);x.rotate(-0.08);
