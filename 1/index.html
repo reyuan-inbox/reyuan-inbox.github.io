@@ -229,6 +229,13 @@ const ENDPOINT='https://script.google.com/macros/s/AKfycbyjVzWfT-hryzdj0TFwlgELe
 const SID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function send(o){ if(!ENDPOINT) return; fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tool:'1',sid:SID,role:'',result:'p'},o))}).catch(()=>{}); }
 if(ENDPOINT) $('consentWrap').hidden=false;
+/* 匿名計數：只記「發生了什麼事、從哪裡來」，不記任何填寫內容。COUNT=true 才啟用（要先經 Gisella 同意） */
+const COUNT=false;
+const SRC=(new URLSearchParams(location.search).get('utm_source')||(document.referrer?new URL(document.referrer).hostname:'direct')).slice(0,40);
+const CAMP=(new URLSearchParams(location.search).get('utm_campaign')||'').slice(0,40);
+const seen={};
+function track(ev,once){ if(!COUNT||!ENDPOINT) return; if(once){if(seen[ev])return;seen[ev]=1;}
+  fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tool:'1',sid:SID,type:'event',ev,src:SRC,camp:CAMP})}).catch(()=>{}); }
 const fmt=n=>'NT$'+Math.round(n).toLocaleString('en-US');
 const num=el=>{const v=parseFloat(el.value);return isFinite(v)&&v>=0?v:NaN};
 function copy(t,btn){const done=()=>{const o=btn.textContent;btn.textContent='已複製';setTimeout(()=>btn.textContent=o,1400)};
@@ -237,7 +244,7 @@ function copy(t,btn){const done=()=>{const o=btn.textContent;btn.textContent='�
 
 /* 分頁 */
 function tab(b){ $('tA').setAttribute('aria-selected',!b); $('tB').setAttribute('aria-selected',b); $('pA').hidden=b; $('pB').hidden=!b; }
-$('tA').onclick=()=>tab(false); $('tB').onclick=()=>tab(true);
+$('tA').onclick=()=>tab(false); $('tB').onclick=()=>{tab(true);track('tab_b',true)};
 
 /* A-1 單攤檢查 */
 let kind='';
@@ -268,6 +275,7 @@ $('checkBtn').onclick=()=>{
   v.innerHTML='<div class="reply" style="--c:'+c+'"><div class="re">Re: #001 這一攤 '+fmt(b)+'</div><h3>'+title+'</h3><p>'+body+'</p>'+
     (kind?'<div class="warn">'+KIND[kind]+'</div>':'')+
     '<span class="stamp">✓ 已回覆 Re:</span></div>';
+  track('check',true);
   if($('consent').checked) send({type:'story',story:'預算'+b+'｜價格'+p+'｜'+(kind||'未選')+'｜'+tag});
 };
 
@@ -298,22 +306,23 @@ $('makeBtn').onclick=()=>{
   const w=['w1','w2','w3'].map(i=>$(i).value.trim()).filter(Boolean);
   if(!w.length){$('w1').focus();$('w1').placeholder='至少寫一個嘛';return;}
   made={b:num($('wBudget'))||0,w,n:$('wNo').value.trim(),h:$('wHint').value.trim()};
-  const url=location.href.split('#')[0]+'#w='+enc(made);
+  const url=location.origin+location.pathname+'?utm_source=wish&utm_medium=link#w='+enc(made);
+  track('wish_made',true);
   $('link').textContent=url; $('made').hidden=false;
-  $('copyLink').onclick=()=>copy(url,$('copyLink')); $('copyWish').onclick=()=>copy(wishText(made)+'\n'+url,$('copyWish'));
+  $('copyLink').onclick=()=>{copy(url,$('copyLink'));track('wish_copy',true)}; $('copyWish').onclick=()=>copy(wishText(made)+'\n'+url,$('copyWish'));
 };
 function route(){
   const m=location.hash.match(/^#w=([\w-]+)/);
   if(!m){$('view').hidden=true;$('main').hidden=false;if(location.hash==='#b')tab(true);return;}
   let o; try{o=dec(m[1]); if(!Array.isArray(o.w)) throw 0;}catch(e){$('view').hidden=true;$('main').hidden=false;return;}
-  $('main').hidden=true; $('view').hidden=false;
+  $('main').hidden=true; $('view').hidden=false; track('wish_open',true);
   $('vBudget').textContent=o.b?'這攤預算 '+fmt(o.b):'';
   $('vList').innerHTML=''; o.w.slice(0,3).forEach(x=>{const li=document.createElement('li');li.textContent=String(x).slice(0,40);$('vList').appendChild(li)});
   $('vNo').textContent='拜託不要：'+(o.n?String(o.n).slice(0,60):'沒寫，代表都可以');
   $('vHint').textContent=o.h?'小提示：'+String(o.h).slice(0,60):'';
   $('vCopy').onclick=()=>copy(wishText(o),$('vCopy'));
 }
-window.addEventListener('hashchange',route); route();
+window.addEventListener('hashchange',route); track('open',true); route();
 </script>
 </body>
 </html>
