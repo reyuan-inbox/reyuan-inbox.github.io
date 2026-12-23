@@ -72,12 +72,20 @@ body{margin:0}
 .btn.sm{min-height:40px;font-size:15px;padding:6px 16px}
 .note{font-size:13px;color:var(--muted);margin:0}
 :root{--pink:#F8CFC4}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tab{appearance:none;border:0;cursor:pointer;font:900 16px var(--f-body);background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:18px;padding:12px 10px;text-align:left;line-height:1.3}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{appearance:none;border:0;cursor:pointer;font:900 15px var(--f-body);background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:18px;padding:10px 10px;text-align:left;line-height:1.3}
 .tab small{display:block;font:500 12px var(--f-mono);color:var(--muted);margin-bottom:2px}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .tab[aria-selected="true"] small{color:var(--line)}
 .tab:first-child{transform:rotate(-1deg)}.tab:last-child{transform:rotate(.8deg)}
+.ppl{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.ppl li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px;font-weight:700}
+.ppl input{width:20px;height:20px;accent-color:var(--ink)}
+.ppl li.done span{text-decoration:line-through;color:var(--muted)}
+.out{white-space:pre-wrap;font:500 14.5px/1.7 var(--f-body);background:var(--bg);border-radius:14px;padding:12px 14px;margin:0}
+.shot img{width:100%;height:auto;border-radius:16px;box-shadow:0 0 0 2px var(--ink);display:block;margin-top:12px}
+.next{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:20px;box-shadow:0 0 0 2px var(--ink);padding:14px 16px}
+.next b{font-weight:900}
 h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
 .sub{font-weight:700;color:var(--ink2);margin:0 0 14px}
 .field{display:grid;gap:6px;margin:0 0 14px}
@@ -148,12 +156,13 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
     <div class="card">
       <div class="ticket-head"><span class="tno">#001</span><span class="tag" style="--c:var(--pink)">人情怨靈</span></div>
       <h1>交換禮物<br>守門員</h1>
-      <p class="lead">說好 500，有人送 1,200；說好用心，有人送家裡清出來的。這張工單幫你守住預算，也讓你匿名說出想要什麼。</p>
+      <p class="lead">說好 500，有人送 1,200；說好用心，有人送家裡清出來的。這張工單幫你守住預算、匿名說出想要什麼，主揪也能一鍵發公告、催人。</p>
     </div>
 
     <div class="tabs" role="tablist" style="margin-top:16px">
-      <button class="tab" role="tab" id="tA" aria-selected="true" aria-controls="pA"><small>A・送禮的人</small>預算守門員</button>
-      <button class="tab" role="tab" id="tB" aria-selected="false" aria-controls="pB"><small>B・收禮的人</small>匿名願望清單</button>
+      <button class="tab" role="tab" id="tA" aria-selected="true" aria-controls="pA"><small>A・送禮</small>預算守門員</button>
+      <button class="tab" role="tab" id="tB" aria-selected="false" aria-controls="pB"><small>B・收禮</small>願望清單</button>
+      <button class="tab" role="tab" id="tC" aria-selected="false" aria-controls="pC"><small>C・主揪</small>公告＋催人</button>
     </div>
 
     <!-- A 預算守門員 -->
@@ -216,11 +225,54 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
         </div>
       </div>
     </div>
+
+    <!-- C 主揪 -->
+    <div id="pC" role="tabpanel" aria-labelledby="tC" hidden style="margin-top:16px;display:grid;gap:16px">
+      <div class="card">
+        <div class="label">C-1 群組公告</div>
+        <h2>當主揪，最怕講了三次還有人問</h2>
+        <p class="sub">填好規則，產生一則可以直接貼到群組的公告。</p>
+        <label class="field"><span>這攤叫什麼</span><input class="in" id="hName" maxlength="30" placeholder="例如：三年二班聖誕交換"></label>
+        <label class="field"><span>哪天交換</span><input class="in" id="hDate" maxlength="30" placeholder="例如：12/25（五）午休"></label>
+        <label class="field"><span>預算</span><span class="money"><input class="in" id="hBudget" type="number" inputmode="numeric" min="0" placeholder="500"></span></label>
+        <div class="field"><span>規則（可複選）</span>
+          <div class="chips" id="hRules">
+            <button class="chip" type="button" aria-pressed="true" data-r="預算上下 100 元內，不要超過太多">不超預算</button>
+            <button class="chip" type="button" aria-pressed="true" data-r="不送家裡現成或公司贈品">不送回收禮</button>
+            <button class="chip" type="button" aria-pressed="false" data-r="不送現金、禮券">不送現金</button>
+            <button class="chip" type="button" aria-pressed="false" data-r="要包裝，看不出是什麼">要包裝</button>
+            <button class="chip" type="button" aria-pressed="false" data-r="附一張小卡">附小卡</button>
+            <button class="chip" type="button" aria-pressed="true" data-r="先寫匿名願望清單">寫願望清單</button>
+          </div>
+        </div>
+        <label class="field"><span>怎麼交換</span>
+          <select class="in" id="hHow"><option>現場抽籤</option><option>傳禮物音樂停了換人</option><option>主揪事先配對</option><option>骰子決定</option></select></label>
+        <label class="field"><span>願望清單截止（選填）</span><input class="in" id="hDue" maxlength="30" placeholder="例如：12/23 晚上 10 點"></label>
+        <button class="btn" id="hMake" type="button">產生公告</button>
+        <div id="hOutWrap" hidden style="margin-top:14px;display:grid;gap:10px">
+          <pre class="out" id="hOut"></pre>
+          <div class="row"><button class="btn" id="hCopy" type="button">複製公告</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">C-2 催人清單</div>
+        <h2>誰還沒交？</h2>
+        <p class="sub">一行一個名字（或暱稱）。交了就打勾，再一鍵產生催人訊息。名單只在你的手機上，不會送出。</p>
+        <textarea class="in" id="hPeople" rows="4" placeholder="小明&#10;阿華&#10;Amy"></textarea>
+        <div class="row" style="margin:10px 0"><button class="btn ghost sm" id="hList" type="button">建立名單</button></div>
+        <ul class="ppl" id="hPpl"></ul>
+        <div id="hNagWrap" hidden style="display:grid;gap:10px">
+          <pre class="out" id="hNag"></pre>
+          <div class="row"><button class="btn" id="hNagCopy" type="button">複製催人訊息</button></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <div class="card foot">
     <p class="note" style="font-size:14px;color:var(--ink2);font-weight:700">留言你今年抽到什麼，最慘的那張怨怨親自回。</p>
-    <p class="note" style="margin-top:6px">本頁會匿名記錄「打開、用完、產生願望清單」這類次數和從哪裡點進來，不記名字和你填的內容。</p>
+    <p class="note" style="margin-top:6px">本頁會匿名記錄「打開、用完、產生願望清單、產生公告」這類次數和從哪裡點進來，不記名字和你填的內容。</p>
     <p class="note" style="margin-top:6px">追蹤 <b class="mono" style="color:var(--ink)">@re.yuan.tw</b>・<a href="../">回到所有工單</a></p>
   </div>
 </div>
@@ -244,8 +296,8 @@ function copy(t,btn){const done=()=>{const o=btn.textContent;btn.textContent='�
   function fb(){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
 
 /* 分頁 */
-function tab(b){ $('tA').setAttribute('aria-selected',!b); $('tB').setAttribute('aria-selected',b); $('pA').hidden=b; $('pB').hidden=!b; }
-$('tA').onclick=()=>tab(false); $('tB').onclick=()=>{tab(true);track('tab_b',true)};
+function tab(k){ k=k===true?'B':k===false?'A':k; ['A','B','C'].forEach(x=>{$('t'+x).setAttribute('aria-selected',x===k); $('p'+x).hidden=x!==k;}); }
+$('tA').onclick=()=>tab('A'); $('tB').onclick=()=>{tab('B');track('tab_b',true)}; $('tC').onclick=()=>{tab('C');track('tab_c',true)};
 
 /* A-1 單攤檢查 */
 let kind='';
@@ -275,10 +327,36 @@ $('checkBtn').onclick=()=>{
   v.hidden=false;
   v.innerHTML='<div class="reply" style="--c:'+c+'"><div class="re">Re: #001 這一攤 '+fmt(b)+'</div><h3>'+title+'</h3><p>'+body+'</p>'+
     (kind?'<div class="warn">'+KIND[kind]+'</div>':'')+
-    '<span class="stamp">✓ 已回覆 Re:</span></div>';
+    '<span class="stamp">✓ 已回覆 Re:</span><div class="shot" id="shot"></div><p class="note" style="margin-top:8px">長按（手機）或按右鍵（電腦）就能存下這張卡，貼到限動。</p></div>'+
+    '<a class="next" href="../0/" style="margin-top:12px"><span class="label">下一步</span><br><b>想知道你心裡住哪一隻怨靈？</b> 工單 #000，5 題測完 →</a>';
+  makeShot(b,p,title,body,c).then(u=>{if(u){const i=new Image();i.src=u;i.alt='Re: 交換禮物檢查結果卡';$('shot').appendChild(i);track('card',true)}});
   track('check',true);
   if($('consent').checked) send({type:'story',story:'預算'+b+'｜價格'+p+'｜'+(kind||'未選')+'｜'+tag});
 };
+
+/* 判語分享卡 1080×1350 */
+async function makeShot(b,p,title,body,c){
+  try{ await document.fonts.load('900 60px "Noto Sans TC"',title+body+'交換禮物守門員'); }catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  if(!x) return null;
+  const F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',M='"JetBrains Mono",monospace';
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();};
+  const wrapT=(t,mw)=>{const o=[];let l='';for(const ch of t){if(x.measureText(l+ch).width>mw&&l){o.push(l);l=ch}else l+=ch}if(l)o.push(l);return o};
+  x.fillStyle='#F4F5F7';x.fillRect(0,0,W,H);
+  x.save();x.translate(W/2,H/2);x.rotate(-0.015);x.translate(-W/2,-H/2);
+  rr(80,150,920,1060,56);x.fillStyle='#fff';x.fill();x.lineWidth=6;x.strokeStyle='#1C1F2A';x.stroke();
+  x.save();rr(80,150,920,1060,56);x.clip();x.fillStyle=c;x.fillRect(80,150,920,40);x.restore();
+  x.fillStyle='#5A6070';x.font='700 32px '+M;x.fillText('Re: #001 交換禮物守門員',140,270);
+  x.fillStyle='#1C1F2A';x.font='700 40px '+M;x.fillText('這攤 NT$'+Math.round(b).toLocaleString('en-US')+'｜我挑 NT$'+Math.round(p).toLocaleString('en-US'),140,340);
+  x.font='900 72px '+F;let y=470;wrapT(title,800).forEach(l=>{x.fillText(l,140,y);y+=92});
+  x.font='500 40px '+F;x.fillStyle='#3A3F4E';y+=30;wrapT(body,800).slice(0,6).forEach(l=>{x.fillText(l,140,y);y+=64});
+  x.restore();
+  rr(140,1080,330,76,38);const g=x.createLinearGradient(140,1080,470,1156);g.addColorStop(0,'#FAFBFC');g.addColorStop(.4,'#C3C9D2');g.addColorStop(.6,'#EEF0F3');g.addColorStop(1,'#9AA2AE');x.fillStyle=g;x.fill();x.lineWidth=4;x.strokeStyle='#1C1F2A';x.stroke();
+  x.fillStyle='#1C1F2A';x.font='900 36px '+F;x.fillText('✓ 已回覆 Re:',175,1131);
+  x.font='700 34px '+M;x.fillStyle='#1C1F2A';x.textAlign='right';x.fillText('@re.yuan.tw',1000,1290);x.textAlign='left';
+  x.font='700 30px '+F;x.fillStyle='#5A6070';x.fillText('有怨必應客服中心',80,1290);
+  try{return cv.toDataURL('image/png')}catch(e){return null}
+}
 
 /* A-2 一季總計 */
 function addRow(name,amt){const d=document.createElement('div');d.className='r';
@@ -312,9 +390,38 @@ $('makeBtn').onclick=()=>{
   $('link').textContent=url; $('made').hidden=false;
   $('copyLink').onclick=()=>{copy(url,$('copyLink'));track('wish_copy',true)}; $('copyWish').onclick=()=>copy(wishText(made)+'\n'+url,$('copyWish'));
 };
+/* C 主揪 */
+$('hRules').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')});
+$('hMake').onclick=()=>{
+  const n=$('hName').value.trim()||'交換禮物',d=$('hDate').value.trim(),b=num($('hBudget')),due=$('hDue').value.trim();
+  const rules=[...document.querySelectorAll('#hRules .chip[aria-pressed=true]')].map(c=>c.dataset.r);
+  const wish=location.origin+location.pathname+'?utm_source=host&utm_medium=link#b';
+  let t='🎁 '+n+'\n';
+  if(d) t+='時間：'+d+'\n';
+  if(b>0) t+='預算：'+fmt(b)+'\n';
+  t+='交換方式：'+$('hHow').value+'\n';
+  if(rules.length) t+='\n規則\n'+rules.map((r,i)=>(i+1)+'. '+r).join('\n')+'\n';
+  if(rules.some(r=>r.includes('願望清單'))) t+='\n願望清單：點這裡匿名寫，寫好把連結丟回群組'+(due?'（'+due+' 前）':'')+'\n'+wish+'\n';
+  t+='\n有問題先看這則，不要再問主揪了，謝謝 🙏';
+  $('hOut').textContent=t;$('hOutWrap').hidden=false;$('hCopy').onclick=()=>{copy(t,$('hCopy'));track('host_copy',true)};track('host_made',true);
+};
+function nag(){
+  const left=[...document.querySelectorAll('#hPpl li')].filter(li=>!li.querySelector('input').checked).map(li=>li.dataset.n);
+  if(!document.querySelector('#hPpl li')){$('hNagWrap').hidden=true;return;}
+  $('hNagWrap').hidden=false;
+  const t=left.length?left.map(n=>'@'+n).join(' ')+'\n還差你們的願望清單／禮物確認，'+($('hDue').value.trim()?$('hDue').value.trim()+' 前':'今天之內')+'丟上來就好，主揪感謝 🙏':'全部到齊！主揪可以下班了 🎉';
+  $('hNag').textContent=t;$('hNagCopy').onclick=()=>copy(t,$('hNagCopy'));
+}
+$('hList').onclick=()=>{
+  const names=[...new Set($('hPeople').value.split(/\n|,|，|、/).map(v=>v.trim()).filter(Boolean))].slice(0,60);
+  const ul=$('hPpl');ul.innerHTML='';
+  names.forEach(n=>{const li=document.createElement('li');li.dataset.n=n;li.innerHTML='<input type="checkbox"><span></span>';li.querySelector('span').textContent=n;
+    li.querySelector('input').onchange=e=>{li.classList.toggle('done',e.target.checked);nag()};ul.appendChild(li)});
+  nag();
+};
 function route(){
   const m=location.hash.match(/^#w=([\w-]+)/);
-  if(!m){$('view').hidden=true;$('main').hidden=false;if(location.hash==='#b')tab(true);return;}
+  if(!m){$('view').hidden=true;$('main').hidden=false;if(location.hash==='#b')tab('B');if(location.hash==='#c')tab('C');return;}
   let o; try{o=dec(m[1]); if(!Array.isArray(o.w)) throw 0;}catch(e){$('view').hidden=true;$('main').hidden=false;return;}
   $('main').hidden=true; $('view').hidden=false; track('wish_open',true);
   $('vBudget').textContent=o.b?'這攤預算 '+fmt(o.b):'';
