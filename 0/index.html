@@ -79,6 +79,11 @@ h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-s
 .facts span{display:flex;align-items:center;gap:6px}
 .facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
 .note{font-size:13px;color:var(--muted);margin:0}
+.type{display:grid;gap:6px;margin:4px 0 2px}
+.type>b{font-weight:900;font-size:1.35rem;line-height:1.3}
+.type>span{display:flex;gap:6px;flex-wrap:wrap}
+.type .tag{font-size:13px;padding:3px 10px}
+.type p{margin:0;font-weight:700;color:var(--ink2);font-size:15px}
 .hd{font-weight:900;background:var(--c);border-radius:6px;padding:0 3px;margin-right:1px}
 .yiji{display:grid;gap:6px;margin:0}
 .yiji p{margin:0;display:flex;gap:10px;align-items:baseline;font-weight:700}
@@ -248,6 +253,7 @@ h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:
         <span class="tag" id="rTag"></span>
         <span class="label" id="rNo"></span>
       </div>
+      <div class="type"><b id="rType"></b><span id="rTypeSub"></span><p id="rSec"></p></div>
       <p class="hi" id="rStuck"></p>
       <div class="poem">
         <span class="label">怨怨的籤詩・<span id="rHead"></span></span>
@@ -477,6 +483,17 @@ const YIJI={
 };
 function gradeFor(sp){const n=answers.filter(k=>k===sp.key).length;
   return n>=5?['下下籤','怨氣純度 100%']:n===4?['下籤','怨氣純度 80%']:n===3?['中籤','還有得救']:['中平籤','雜怨體質'];}
+/* 副怨靈：票數第二高的那隻（平手取最後選到的） */
+function secondFor(sp){const c={};answers.forEach(k=>{if(k!==sp.key)c[k]=(c[k]||0)+1});const ks=Object.keys(c);if(!ks.length)return null;
+  const mx=Math.max(...ks.map(k=>c[k]));for(let i=answers.length-1;i>=0;i--){const k=answers[i];if(k!==sp.key&&c[k]===mx)return SPIRITS[k];}}
+const PAIR={m:{t:'沒空記帳型',p:'紅包掏空型',w:'加班換不到錢型',s:'越窮越不敢想型'},
+ t:{m:'忙到沒空省錢型',p:'行程被約滿型',w:'下班還在上班型',s:'拖到最後一刻型'},
+ p:{m:'面子比錢包大型',t:'有約必到型',w:'同事情壓力型',s:'怕被討厭型'},
+ w:{m:'做多領少型',t:'永遠在趕死線型',p:'不好意思拒絕型',s:'做完還怕不夠好型'},
+ s:{m:'怕花錢也怕存不到型',t:'想太久來不及型',p:'太在意別人眼光型',w:'被工作否定型'}};
+const SECLINE={m:'副怨靈是錢包：錢一緊，別的怨就跟著放大。',t:'副怨靈是時間：不是不會做，是一直排不出時間。',
+ p:'副怨靈是人情：別人一句話，就能讓你的計畫破功。',w:'副怨靈是職場：工作的壓力會一路跟你回家。',s:'副怨靈是自我懷疑：想太多，常常比事情本身更累。'};
+function typeFor(sp){const sc=secondFor(sp);return sc?{name:PAIR[sp.key][sc.key],sub:sc,line:SECLINE[sc.key]}:{name:'純種'+sp.name,sub:null,line:'沒有副怨靈，怨氣非常專一。'};}
 function chantFor(sp){return '照上面做三天，'+sp.name+'速速退散，急急如律令！';}
 function textFor(sp){const x=(ROLE_TXT[role]||{})[sp.key];return x?{stuck:x[0],ifthen:x[1]}:{stuck:sp.stuck,ifthen:sp.ifthen};}
 function renderTicket(sp){
@@ -495,6 +512,10 @@ function showResult(sp, cardPromise){
   $('rName').textContent=sp.name;
   $('rTag').textContent=sp.name; $('rTag').style.setProperty('--c', sp.color);
   const G=gradeFor(sp); $('rNo').textContent=G[0]+'・'+G[1];
+  const TY=typeFor(sp); $('rType').textContent=TY.name; $('rTypeSub').innerHTML=''; 
+  const a=document.createElement('span');a.className='tag';a.style.setProperty('--c',sp.color);a.textContent='主 '+sp.short;$('rTypeSub').appendChild(a);
+  if(TY.sub){const b2=document.createElement('span');b2.className='tag';b2.style.setProperty('--c',TY.sub.color);b2.textContent='副 '+TY.sub.short;$('rTypeSub').appendChild(b2);}
+  $('rSec').textContent=TY.line;
   $('rYi').textContent=YIJI[sp.key][0]; $('rJi').textContent=YIJI[sp.key][1]; $('rChant').textContent=chantFor(sp);
   const TX=textFor(sp); renderTicket(sp);
   $('rStuck').textContent='你卡住的事：'+TX.stuck+'。';
@@ -510,12 +531,12 @@ function showResult(sp, cardPromise){
     img.alt='工單收據：Re: #000 你是'+sp.name+'。'+TX.stuck+'。'+TX.ifthen;
     $('cardHolder').innerHTML=''; $('cardHolder').appendChild(img);
   }).catch(()=>{ $('cardHolder').innerHTML='<div class="loading">回信卡做不出來，請按「再填一次」重試。</div>'; });
-  $('copyBtn').onclick=()=>copyText('Re: #000 我是「'+sp.name+'」｜'+gradeFor(sp).join('・')+'\n'+sp.poem.slice(0,2).join('，')+'；'+sp.poem.slice(2).join('，')+'\n宜：'+YIJI[sp.key][0]+'｜忌：'+YIJI[sp.key][1]+'\n'+TX.ifthen+'\n'+chantFor(sp)+'\n— 有怨必應客服中心 @re.yuan.tw');
+  $('copyBtn').onclick=()=>copyText('Re: #000 我是「'+sp.name+'」'+typeFor(sp).name+'｜'+gradeFor(sp).join('・')+'\n'+sp.poem.slice(0,2).join('，')+'；'+sp.poem.slice(2).join('，')+'\n宜：'+YIJI[sp.key][0]+'｜忌：'+YIJI[sp.key][1]+'\n'+TX.ifthen+'\n'+chantFor(sp)+'\n— 有怨必應客服中心 @re.yuan.tw');
 }
 
 /* ===== 回信卡（1080×1350，IG 直式），照設計稿「貼文 2／Re: 回信」 ===== */
 async function loadFonts(sp){
-  const t='Re怨客服中心寄件者收件者你#000你是'+sp.name+sp.stuck+sp.poem.join('')+sp.head+sp.ifthen+'藏頭「」宜忌籤等下上中平純度雜怨體質還有得救急急如律令退散速照做三天'+'怨怨的回信解法如果就已回覆留言下一張工單可能就是你的怨@re.yuan.tw好玩的分類不是心理測驗：<>，。・0123456789/';
+  const t='Re怨客服中心寄件者收件者你#000你是'+sp.name+sp.stuck+sp.poem.join('')+sp.head+sp.ifthen+'藏頭「」宜忌純種型掏空記帳面子行程被約滿死線拒絕否定眼光來不及加班換不到錢越窮敢想省錢下班還在上班拖到最後一刻有約必到同事情壓力怕被討厭做多領少永遠趕不好意思做完怕不夠好怕花錢存不到想太久太在意別人被工作籤等下上中平純度雜怨體質還有得救急急如律令退散速照做三天'+'怨怨的回信解法如果就已回覆留言下一張工單可能就是你的怨@re.yuan.tw好玩的分類不是心理測驗：<>，。・0123456789/';
   try{ await Promise.all([document.fonts.load('900 60px "Noto Sans TC"',t),document.fonts.load('700 40px "Noto Sans TC"',t),
     document.fonts.load('500 30px "Noto Sans TC"',t),document.fonts.load('500 24px "JetBrains Mono"',t),document.fonts.load('700 40px "JetBrains Mono"',t)]); }catch(e){}
 }
@@ -556,7 +577,7 @@ async function makeCard(sp){
   const d=new Date(),ds=d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
   const no='#000-'+String(Math.floor(1000+Math.random()*9000));
   let y=Y+225;
-  const G=gradeFor(sp);kv(x,'工單',no+' ・ '+ds.slice(5),L,R,y);y+=52;kv(x,'籤等',G[0]+'・'+G[1],L,R,y);y+=52;
+  const G=gradeFor(sp);kv(x,'工單',no+' ・ '+ds.slice(5),L,R,y);y+=52;kv(x,'籤等',G[0]+'・'+typeFor(sp).name,L,R,y);y+=52;
   x.fillStyle=MUTED;x.font='500 28px '+M;x.fillText('分類',L,y);
   x.font='900 32px '+B;const tw=x.measureText(sp.name).width+40;x.fillStyle=INK;x.font='700 32px '+B;x.textAlign='right';x.fillText((ROLE_NAME[role]||'')+' ・',R-tw-12,y);x.textAlign='left';x.font='900 32px '+B;rr(x,R-tw,y-36,tw,50,25);x.fillStyle=sp.color;x.fill();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke();
   x.fillStyle=INK;x.textAlign='right';x.fillText(sp.name,R-20,y);x.textAlign='left';
