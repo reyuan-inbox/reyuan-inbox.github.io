@@ -79,6 +79,7 @@ h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-s
 .facts span{display:flex;align-items:center;gap:6px}
 .facts span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
 .note{font-size:13px;color:var(--muted);margin:0}
+.hd{font-weight:900;background:var(--c);border-radius:6px;padding:0 3px;margin-right:1px}
 .yiji{display:grid;gap:6px;margin:0}
 .yiji p{margin:0;display:flex;gap:10px;align-items:baseline;font-weight:700}
 .yiji b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;background:var(--ink);color:var(--bg)}
@@ -249,7 +250,7 @@ h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:
       </div>
       <p class="hi" id="rStuck"></p>
       <div class="poem">
-        <span class="label">怨怨的籤詩</span>
+        <span class="label">怨怨的籤詩・<span id="rHead"></span></span>
         <p id="rPoem"></p>
       </div>
       <div class="yiji"><p><b>宜</b><span id="rYi"></span></p><p><b>忌</b><span id="rJi"></span></p></div>
@@ -283,19 +284,19 @@ h2{font-weight:900;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.38;margin:
 <script>
 const SPIRITS = {
   m:{key:'m',name:'錢包怨靈',short:'錢包',n:1,color:'#F6E7A8',stuck:'錢一直不知道去哪了',
-     poem:['月初富貴月底空','帳上數字霧濛濛','一筆一筆寫分明','荷包才會慢慢豐'],
+     poem:['錢花去哪問不明','包裡只剩發票聲','退回購物車三日','散財怨靈自然停'],head:'錢包退散',
      ifthen:'如果想買不是必要的東西，我就先放進願望清單等 3 天'},
   t:{key:'t',name:'時間怨靈',short:'時間',n:2,color:'#C9DAEE',stuck:'忙了一整天，卻好像什麼都沒做',
-     poem:['一日忙忙轉不停','回頭一看兩手空','切成小盒一件件','時間自會聽你令'],
+     poem:['時針一轉夜已深','間斷滑機又一輪','退出群組先做事','散漫怨靈不上身'],head:'時間退散',
      ifthen:'如果打開手機超過 10 分鐘，我就先做完手上那一格'},
   p:{key:'p',name:'人情怨靈',short:'人情',n:3,color:'#F8CFC4',stuck:'紅包、送禮、聚會，怕失禮又怕破產',
-     poem:['紅包禮數重如山','包多包少兩為難','量力而為心意到','情分不在錢多寡'],
+     poem:['人情紅包疊成山','情面難推口袋乾','退一步先定預算','散得剛好不心酸'],head:'人情退散',
      ifthen:'如果不確定要包多少，我就先定好總預算再分配'},
   w:{key:'w',name:'職場怨靈',short:'職場',n:4,color:'#CDEBDD',stuck:'被砍班、被雷組員、做了沒人看見',
-     poem:['做多做少誰知道','功勞總被別人搶','白紙黑字記清楚','該你的分少不了'],
+     poem:['職責越疊越加長','場上功勞別人搶','退掉口頭寫紙上','散會留底不慌張'],head:'職場退散',
      ifthen:'如果有人把事丟給我，我就先寫下來、確認截止日'},
   s:{key:'s',name:'自我懷疑怨靈',short:'自我懷疑',n:5,color:'#DCD3F0',stuck:'想很多、怕做不好、一直沒開始',
-     poem:['想得太多腳不動','十全十美永無成','先做一步再一步','路在腳下慢慢通'],
+     poem:['懷抱計畫想到老','疑心自己不夠好','退無可退先開跑','散去心魔起步早'],head:'懷疑退散',
      ifthen:'如果又想等準備好再開始，我就先做 15 分鐘'}
 };
 /* 題目依 Dcard 高留言吐槽設計，出處見 第0籤_題目查證.md（2026/12/10） */
@@ -497,7 +498,8 @@ function showResult(sp, cardPromise){
   $('rYi').textContent=YIJI[sp.key][0]; $('rJi').textContent=YIJI[sp.key][1]; $('rChant').textContent=chantFor(sp);
   const TX=textFor(sp); renderTicket(sp);
   $('rStuck').textContent='你卡住的事：'+TX.stuck+'。';
-  $('rPoem').innerHTML=sp.poem.map(l=>l).join('，<br>')+'。';
+  $('rPoem').innerHTML=sp.poem.map(l=>'<b class="hd">'+l[0]+'</b>'+l.slice(1)).join('，<br>')+'。';
+  $('rHead').textContent='藏頭：'+sp.head;
   $('rIf').textContent=TX.ifthen;
   $('others').innerHTML=Object.values(SPIRITS).filter(s=>s.key!==sp.key)
     .map(s=>'<li class="tag" style="--c:'+s.color+'">'+s.short+'</li>').join('');
@@ -513,13 +515,13 @@ function showResult(sp, cardPromise){
 
 /* ===== 回信卡（1080×1350，IG 直式），照設計稿「貼文 2／Re: 回信」 ===== */
 async function loadFonts(sp){
-  const t='Re怨客服中心寄件者收件者你#000你是'+sp.name+sp.stuck+sp.poem.join('')+sp.ifthen+'宜忌籤等下上中平純度雜怨體質還有得救急急如律令退散速照做三天'+'怨怨的回信解法如果就已回覆留言下一張工單可能就是你的怨@re.yuan.tw好玩的分類不是心理測驗：<>，。・0123456789/';
+  const t='Re怨客服中心寄件者收件者你#000你是'+sp.name+sp.stuck+sp.poem.join('')+sp.head+sp.ifthen+'藏頭「」宜忌籤等下上中平純度雜怨體質還有得救急急如律令退散速照做三天'+'怨怨的回信解法如果就已回覆留言下一張工單可能就是你的怨@re.yuan.tw好玩的分類不是心理測驗：<>，。・0123456789/';
   try{ await Promise.all([document.fonts.load('900 60px "Noto Sans TC"',t),document.fonts.load('700 40px "Noto Sans TC"',t),
     document.fonts.load('500 30px "Noto Sans TC"',t),document.fonts.load('500 24px "JetBrains Mono"',t),document.fonts.load('700 40px "JetBrains Mono"',t)]); }catch(e){}
 }
 function svgImage(str){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);});}
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();}
-function wrap(x,text,maxW){const out=[];let cur='';for(const ch of text){if(x.measureText(cur+ch).width>maxW&&cur){if('。，、；：！？」）'.includes(ch)&&cur.length>1){out.push(cur.slice(0,-1));cur=cur.slice(-1)+ch;}else{out.push(cur);cur=ch;}}else cur+=ch;}if(cur)out.push(cur);return out;}
+function wrap(x,text,maxW){const out=[];let cur='';for(const ch of text){if(x.measureText(cur+ch).width>maxW&&cur){if('。，、；：！？」）'.includes(ch)&&cur.length>1){out.push(cur.slice(0,-1));cur=cur.slice(-1)+ch;}else{out.push(cur);cur=ch;}}else cur+=ch;}if(cur)out.push(cur);const n=out.length;if(n>1&&out[n-1].length<=2&&out[n-2].length>3){out[n-1]=out[n-2].slice(-2)+out[n-1];out[n-2]=out[n-2].slice(0,-2);}return out;}
 function chrome(x,X,Y,W,H){const g=x.createLinearGradient(X,Y,X+W,Y+H);g.addColorStop(0,'#FAFBFC');g.addColorStop(.4,'#C3C9D2');g.addColorStop(.6,'#EEF0F3');g.addColorStop(1,'#9AA2AE');return g;}
 /* 工單收據樣式（1080×1350） */
 function receiptBase(x,W,H,X,Y,RW,RH){
@@ -563,7 +565,7 @@ async function makeCard(sp){
   y+=48;x.fillStyle=MUTED;x.font="500 26px "+M;x.fillText("問題描述",L,y);
   y+=50;x.fillStyle=INK;x.font='700 36px '+B;wrap(x,TX.stuck+'。',R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=52});
   // 回信
-  y+=20;x.fillStyle=MUTED;x.font='500 26px '+M;x.fillText('怨怨的籤詩',L,y);
+  y+=20;x.fillStyle=MUTED;x.font='500 26px '+M;x.fillText('怨怨的籤詩・藏頭「'+sp.head+'」',L,y);
   y+=52;x.fillStyle=INK2;x.font='700 34px '+B;x.fillText(sp.poem[0]+'，'+sp.poem[1]+'；',L,y);y+=50;x.fillText(sp.poem[2]+'，'+sp.poem[3]+'。',L,y);
   // 宜忌
   y+=50;[["宜",YIJI[sp.key][0],0],['忌',YIJI[sp.key][1],1]].forEach(([k,v,i])=>{x.beginPath();x.arc(L+20,y-11,22,0,7);x.fillStyle=i?'#fff':INK;x.fill();x.lineWidth=3;x.strokeStyle=INK;x.stroke();
