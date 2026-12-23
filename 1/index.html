@@ -78,6 +78,13 @@ body{margin:0}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .tab[aria-selected="true"] small{color:var(--line)}
 .tab:first-child{transform:rotate(-1deg)}.tab:last-child{transform:rotate(.8deg)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mode{appearance:none;border:0;cursor:pointer;background:var(--bg);color:var(--ink);border-radius:16px;padding:10px 6px;display:grid;gap:2px;text-align:center;font-family:var(--f-body)}
+.mode b{font-weight:900;font-size:16px}.mode span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.mode[aria-checked="true"]{background:var(--pink);box-shadow:0 0 0 2px var(--ink)}
+.ideas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.ideas li{background:var(--bg);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.ideas b{font-weight:900}.ideas span{font-size:14.5px;color:var(--ink2);font-weight:500}
 .ppl{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
 .ppl li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px;font-weight:700}
 .ppl input{width:20px;height:20px;accent-color:var(--ink)}
@@ -167,7 +174,27 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
 
     <!-- A 預算守門員 -->
     <div id="pA" role="tabpanel" aria-labelledby="tA" style="margin-top:16px;display:grid;gap:16px">
-      <div class="card">
+      <div class="card" style="padding-block:18px">
+        <div class="label">先選這攤是哪一種</div>
+        <div class="modes" id="modes" role="radiogroup" aria-label="這攤是哪一種">
+          <button class="mode" type="button" role="radio" aria-checked="false" data-m="fun"><b>搞笑局</b><span>氣氛最重要</span></button>
+          <button class="mode" type="button" role="radio" aria-checked="true" data-m="real"><b>認真局</b><span>真的想送好</span></button>
+          <button class="mode" type="button" role="radio" aria-checked="false" data-m="one"><b>一對一</b><span>送給一個人</span></button>
+        </div>
+      </div>
+      <div class="card" id="oneCard" hidden>
+        <div class="label">A-1 一對一送禮</div>
+        <h2>很熟，但不知道送什麼？</h2>
+        <p class="sub">不用精挑細選猜喜好，挑「一定用得到」的就好。</p>
+        <ul class="ideas">
+          <li><b>實用消耗品</b><span>洗髮精、沐浴組這類禮盒，用完就沒了，不會變成雜物。</span></li>
+          <li><b>吃的喝的</b><span>餐廳券、飲料券、好一點的零食，對方自己挑想吃的。</span></li>
+          <li><b>網購直接宅配</b><span>很多網購平台有送禮功能，你下單，直接寄到對方家，不用見面交。</span></li>
+        </ul>
+        <div class="warn">先問一句「最近缺什麼？」比猜三天有用。</div>
+        <a class="next" href="#" id="toWish" style="margin-top:12px"><span class="label">下一步</span><br><b>讓對方匿名寫願望清單</b> →</a>
+      </div>
+      <div class="card" id="checkCard">
         <div class="label">A-1 這一攤</div>
         <h2>這份禮物，會不會害到別人？</h2>
         <p class="sub">填這攤的規定預算和你看中的禮物，怨怨幫你檢查。</p>
@@ -314,11 +341,23 @@ const KIND={
   hand:'<b>自己做的：</b>心意滿分，但記得材料錢＋時間別超出預算太多，也別讓對方有回禮壓力。',
   use:'<b>實用小物：</b>挑「冬天用得到、自己捨不得買」的，例如暖手寶、毛毯，收到的人比較會真的用。'
 };
+/* 局的種類：搞笑局重氣氛、認真局照預算、一對一給送禮方向 */
+let mode='real';
+function setMode(m){mode=m;document.querySelectorAll('#modes .mode').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===m));
+  $('oneCard').hidden=m!=='one';$('checkCard').hidden=m==='one';$('verdict').hidden=true;
+  document.querySelector('#checkCard h2').textContent=m==='fun'?'這份禮物，夠好笑嗎？':'這份禮物，會不會害到別人？';
+  document.querySelector('#checkCard .sub').textContent=m==='fun'?'搞笑局重點是現場氣氛，便宜好笑的實體小物就很夠。':'填這攤的規定預算和你看中的禮物，怨怨幫你檢查。';
+  track('mode_'+m,true);}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)setMode(b.dataset.m)});
+$('toWish').onclick=e=>{e.preventDefault();tab('B');window.scrollTo({top:0,behavior:'smooth'})};
 $('checkBtn').onclick=()=>{
   const b=num($('budget')), p=num($('price')); const v=$('verdict');
   if(!(b>0)||!(p>=0)){ v.hidden=false; v.innerHTML='<div class="warn">先填預算和禮物價格，怨怨才能檢查。</div>'; return; }
   const r=p/b; let title,body,c,tag;
-  if(r>1.15){tag='over';c='#F8CFC4';title='超出預算 '+fmt(p-b)+'，壓力會換對方扛';
+  if(mode==='fun'){
+    if(r>1.15){tag='fun_over';c='#F8CFC4';title='搞笑局花 '+fmt(p)+'，笑點會變尷尬點';body='大家要的是拆開那一秒的氣氛，不是價格。省下來的錢，留給下一攤吃宵夜。';}
+    else {tag='fun_ok';c='#CDEBDD';title='便宜又好笑，守門員放行';body='搞笑局本來就不比價。重點是拆開大家會笑、帶回家還用得到一點點，例如一大串衛生紙、超大包零食。';}
+  } else if(r>1.15){tag='over';c='#F8CFC4';title='超出預算 '+fmt(p-b)+'，壓力會換對方扛';
     body='你送 '+fmt(p)+'，抽到你的人回禮時會覺得自己送太少。說好的預算是大家的安全線，超過不是大方，是讓別人下次更難做。';}
   else if(r<0.7){tag='under';c='#F6E7A8';title='比預算少了 '+fmt(b-p)+'，可能會被看出來';
     body='差太多的話，拆開時對方會默默比較。可以再加一個小東西湊到預算附近，例如零食或手寫卡。';}
@@ -326,12 +365,12 @@ $('checkBtn').onclick=()=>{
     body='價格落在預算附近，不會讓人有壓力，也不會顯得小氣。';}
   v.hidden=false;
   v.innerHTML='<div class="reply" style="--c:'+c+'"><div class="re">Re: #001 這一攤 '+fmt(b)+'</div><h3>'+title+'</h3><p>'+body+'</p>'+
-    (kind?'<div class="warn">'+KIND[kind]+'</div>':'')+
+    (kind?'<div class="warn">'+(mode==='fun'&&kind==='fun'?'<b>搞笑整人：</b>搞笑局首選。笑完還能用的版本最安全。':KIND[kind])+'</div>':'')+
     '<span class="stamp">✓ 已回覆 Re:</span><div class="shot" id="shot"></div><p class="note" style="margin-top:8px">長按（手機）或按右鍵（電腦）就能存下這張卡，貼到限動。</p></div>'+
     '<a class="next" href="../0/" style="margin-top:12px"><span class="label">下一步</span><br><b>想知道你心裡住哪一隻怨靈？</b> 工單 #000，5 題測完 →</a>';
   makeShot(b,p,title,body,c).then(u=>{if(u){const i=new Image();i.src=u;i.alt='Re: 交換禮物檢查結果卡';$('shot').appendChild(i);track('card',true)}});
   track('check',true);
-  if($('consent').checked) send({type:'story',story:'預算'+b+'｜價格'+p+'｜'+(kind||'未選')+'｜'+tag});
+  if($('consent').checked) send({type:'story',story:mode+'｜預算'+b+'｜價格'+p+'｜'+(kind||'未選')+'｜'+tag});
 };
 
 /* 判語分享卡：客服工單收據樣式 1080×1350 */
