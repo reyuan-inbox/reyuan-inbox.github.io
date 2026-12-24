@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="訂閱清點器｜有怨必應">
+<meta property="og:description" content="每個月偷偷扣你錢的，有幾個？工單 #004，@re.yuan.tw">
+<title>訂閱清點器</title>
+<meta name="claude:search" content="有怨必應的訂閱與自動扣款清點器。勾選有訂的影音、雲端、AI、電信加值服務等，填月費和使用頻率，算出每月、每年被扣多少與忘了在用的冤枉錢，產生工單收據分享卡和退訂清單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F4F5F7;        /* 冷白 */
+  --card:#FFFFFF;
+  --ink:#1C1F2A;       /* 墨 */
+  --ink2:#3A3F4E;
+  --muted:#5A6070;
+  --soft:#E6E9EE;
+  --line:#C3C9D2;
+  --red:#E8473A;       /* 通知紅點：只用在點 */
+  --chrome:linear-gradient(135deg,#FAFBFC 0%,#C3C9D2 38%,#EEF0F3 58%,#9AA2AE 100%);
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:500;font-size:16px;line-height:1.65}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+.mono{font-family:var(--f-mono)}
+
+/* 頂部：客服中心列 */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:999px;
+  box-shadow:0 0 0 2px var(--ink);padding:10px 18px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:20px;line-height:1}
+.logo .colon{display:flex;flex-direction:column;gap:4px}
+.logo .colon i{width:6px;height:6px;border-radius:50%;background:var(--ink);display:block}
+.logo .colon i:first-child{background:var(--red)}
+.logo small{font-weight:700;font-size:14px;color:var(--muted);margin-left:8px}
+.inbox{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.badge{background:var(--red);color:#fff;font-family:var(--f-mono);font-weight:700;font-size:13px;min-width:24px;height:24px;
+  border-radius:12px;display:grid;place-items:center;padding:0 6px}
+.badge.done{background:var(--chrome);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:28px;box-shadow:0 0 0 2.5px var(--ink);padding:24px 20px}
+.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tno{font-family:var(--f-mono);font-weight:700;font-size:22px}
+.label{font-family:var(--f-mono);font-weight:500;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+
+/* 開場 */
+h1{font-weight:900;font-size:clamp(1.9rem,8.2vw,2.9rem);line-height:1.1;letter-spacing:-.02em;margin:18px 0 10px;text-wrap:balance}
+.lead{font-weight:700;font-size:1.05rem;color:var(--ink2);margin:0}
+.intro-body{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+.yy{display:block;width:118px;height:auto}
+.quote{background:var(--bg);border-radius:18px;padding:14px 16px;margin-top:18px;display:flex;flex-direction:column;gap:4px}
+.quote p{margin:0;font-weight:700;font-size:1rem;line-height:1.55}
+
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.tag{font-weight:900;font-size:14px;background:var(--c);color:var(--ink);padding:6px 14px;border-radius:999px}
+
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--f-body);font-weight:900;font-size:17px;
+  background:var(--ink);color:var(--bg);min-height:48px;padding:10px 24px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+body{margin:0}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.btn.sm{min-height:40px;font-size:15px;padding:6px 16px}
+.note{font-size:13px;color:var(--muted);margin:0}
+:root{--pink:#F8CFC4}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{appearance:none;border:0;cursor:pointer;font:900 15px var(--f-body);background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:18px;padding:10px 10px;text-align:left;line-height:1.3}
+.tab small{display:block;font:500 12px var(--f-mono);color:var(--muted);margin-bottom:2px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab[aria-selected="true"] small{color:var(--line)}
+.tab:first-child{transform:rotate(-1deg)}.tab:last-child{transform:rotate(.8deg)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mode{appearance:none;border:0;cursor:pointer;background:var(--bg);color:var(--ink);border-radius:16px;padding:10px 6px;display:grid;gap:2px;text-align:center;font-family:var(--f-body)}
+.mode b{font-weight:900;font-size:16px}.mode span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.mode[aria-checked="true"]{background:var(--pink);box-shadow:0 0 0 2px var(--ink)}
+.ideas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.ideas li{background:var(--bg);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.ideas b{font-weight:900}.ideas span{font-size:14.5px;color:var(--ink2);font-weight:500}
+.ppl{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.ppl li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px;font-weight:700}
+.ppl input{width:20px;height:20px;accent-color:var(--ink)}
+.ppl li.done span{text-decoration:line-through;color:var(--muted)}
+.out{white-space:pre-wrap;font:500 14.5px/1.7 var(--f-body);background:var(--bg);border-radius:14px;padding:12px 14px;margin:0}
+.shot img{width:100%;height:auto;border-radius:16px;box-shadow:0 0 0 2px var(--ink);display:block;margin-top:12px}
+.next{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:20px;box-shadow:0 0 0 2px var(--ink);padding:14px 16px}
+.next b{font-weight:900}
+h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
+.sub{font-weight:700;color:var(--ink2);margin:0 0 14px}
+.field{display:grid;gap:6px;margin:0 0 14px}
+.field>span{font-weight:900;font-size:15px}
+.in{font:700 17px var(--f-body);color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:14px;padding:10px 14px;width:100%}
+.in:focus{outline:none;border-color:var(--ink);background:#fff}
+.money{position:relative}.money .in{padding-left:44px;font-family:var(--f-mono)}
+.money::before{content:"NT$";position:absolute;left:12px;top:50%;transform:translateY(-50%);font:700 13px var(--f-mono);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:0;cursor:pointer;font:700 14px var(--f-body);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px}
+.chip[aria-pressed="true"]{background:var(--pink);box-shadow:0 0 0 2px var(--ink)}
+.reply{background:var(--card);border-radius:24px;box-shadow:0 0 0 2.5px var(--ink);padding:20px;position:relative;margin-top:4px}
+.reply::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;border-radius:24px 24px 0 0;background:var(--c,var(--pink))}
+.reply .re{font:700 13px var(--f-mono);color:var(--muted);margin-top:6px}
+.reply h3{font-weight:900;font-size:1.3rem;margin:4px 0 6px;line-height:1.3}
+.reply p{margin:0 0 8px}
+.meter{height:14px;background:var(--soft);border-radius:999px;overflow:hidden;margin:10px 0 4px;position:relative}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .3s}
+.meter.over i{background:var(--red)}
+.mrow{display:flex;justify-content:space-between;font:700 13px var(--f-mono);color:var(--muted)}
+.warn{background:var(--bg);border-radius:14px;padding:10px 12px;font-weight:700;font-size:14.5px;margin:8px 0 0}
+.warn b{font-weight:900}
+.stamp{display:inline-flex;align-items:center;gap:6px;background:var(--chrome);box-shadow:0 0 0 2px var(--ink);border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;transform:rotate(-4deg);margin-top:8px}
+.rows{display:grid;gap:8px;margin:0 0 10px}
+.r{display:grid;grid-template-columns:1fr 110px 36px;gap:8px;align-items:center}
+.r .in{font-size:15px;padding:8px 10px}
+.r .money .in{padding-left:40px}
+.x{appearance:none;border:0;background:var(--bg);border-radius:50%;width:36px;height:36px;cursor:pointer;font:900 18px var(--f-body);color:var(--muted)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.5;margin-top:12px}
+.consent input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wish{display:grid;gap:10px}
+.wish .w{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center}
+.wish .w b{font:700 15px var(--f-mono);color:var(--muted);text-align:center}
+.wcard{background:var(--card);border-radius:24px;box-shadow:0 0 0 2.5px var(--ink);padding:22px 20px;transform:rotate(-1deg)}
+.wcard ol{margin:8px 0 12px;padding-left:1.3em;font-weight:900;font-size:1.1rem}
+.wcard li{margin:4px 0}
+.wcard .no{background:var(--pink);border-radius:14px;padding:10px 12px;font-weight:700}
+.link{font:500 13px var(--f-mono);word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;color:var(--ink2)}
+.foot{text-align:center}
+.foot a{color:var(--ink);font-weight:900}
+
+:root{--gold:#F6E7A8}
+.steps{display:grid;gap:16px}
+.mrow2{display:flex;flex-wrap:wrap;gap:8px}
+.chip.mon{font-family:var(--f-mono)}
+.chip[aria-pressed="true"].mon{background:var(--gold)}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) 136px 36px;gap:8px;align-items:center}
+.exp .in{font-size:15px;padding:8px 10px}.exp .money .in{padding-left:40px}
+.big{font:700 clamp(2rem,9vw,2.6rem)/1.1 var(--f-mono);margin:4px 0}
+.bar{display:flex;height:22px;border-radius:999px;overflow:hidden;box-shadow:0 0 0 2px var(--ink);margin:12px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:grid;gap:4px;font-size:14px;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--d);margin-right:6px;box-shadow:0 0 0 1.5px var(--ink)}
+.lines{display:grid;gap:6px;margin:10px 0}
+.lines div{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.lines div span:last-child{font-family:var(--f-mono)}
+.lines .minus span:last-child{color:var(--muted)}
+.src{font-size:12.5px;color:var(--muted);line-height:1.6}
+.src a{color:var(--ink2)}
+
+:root{--mint:#CDEBDD;--lav:#DCD3F0}
+.grp{margin:0 0 12px}.grp .gl{font:500 12.5px var(--f-mono);color:var(--muted);margin:0 0 6px}
+.chip.svc{min-height:40px;padding:8px 14px}
+.chip.svc[aria-pressed="true"]{background:var(--gold)}
+.chip.svc[aria-pressed="true"]::before{content:"✓ ";font-weight:900}
+.chip.add{background:var(--card);box-shadow:0 0 0 2px var(--ink)}
+.subs{display:grid;gap:10px}
+.sub-r{background:var(--bg);border-radius:18px;padding:12px;display:grid;gap:8px}
+.sub-top{display:grid;grid-template-columns:minmax(0,1fr) 128px 36px;gap:8px;align-items:center}
+.sub-top .in{font-size:15px;padding:8px 10px;background:#fff}
+.sub-top .money .in{padding-left:40px}
+.sub-top .nm{font-weight:900;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{appearance:none;border:0;cursor:pointer;font:700 14px var(--f-body);background:#fff;color:var(--ink);border-radius:12px;min-height:40px;padding:6px 4px}
+.seg button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink);background:var(--c)}
+.x{background:#fff}
+.how{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.how li{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:14.5px;font-weight:500;color:var(--ink2)}
+.how b{font-weight:900;color:var(--ink)}
+.todo{display:grid;gap:6px;margin:6px 0 12px;padding:0;list-style:none}
+.todo li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:10px 12px;font-weight:700;line-height:1.45}
+.todo input{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
+.todo li.done>span{text-decoration:line-through;color:var(--muted)}
+.todo small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.empty{font-size:14px;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo"><span>Re</span><span class="colon" aria-hidden="true"><i></i><i></i></span><span>怨</span><small>客服中心</small></div>
+    <div class="inbox">工單 <span class="badge mono">#004</span></div>
+  </header>
+
+  <div class="card">
+    <div class="ticket-head"><span class="tno">#004</span><span class="tag" style="--c:var(--gold)">錢包怨靈</span></div>
+    <h1>每個月偷偷<br>扣你錢的，<br>有幾個？</h1>
+    <p class="lead">點你有訂的、選多常用，怨怨幫你算一年被扣多少、哪些根本忘了有它。</p>
+  </div>
+
+  <div class="steps">
+    <div class="card">
+      <div class="label">1 / 3 你有訂哪些？</div>
+      <p class="sub" style="margin-bottom:10px">想到幾個點幾個，不確定的翻一下信用卡帳單或電信帳單。</p>
+      <div id="pick"></div>
+      <button class="chip add" id="addOwn" type="button">＋ 清單沒有，自己加</button>
+    </div>
+
+    <div class="card">
+      <div class="label">2 / 3 每個多少錢、多常用？</div>
+      <p class="sub" style="margin-bottom:10px">月費照你的帳單填。年繳的除以 12。</p>
+      <div class="subs" id="subs"><p class="empty">先在上面點你有訂的。</p></div>
+    </div>
+
+    <div class="card">
+      <div class="label">3 / 3 Re: 你的訂閱</div>
+      <div id="out"><p class="note">點了訂閱、填了月費，結果會自動出來。</p></div>
+    </div>
+
+    <div class="card" id="quit" hidden>
+      <div class="label">下一步 退訂清單</div>
+      <h2>今天就退掉這幾個</h2>
+      <p class="sub">退一個打勾一個。</p>
+      <ul class="todo" id="todo"></ul>
+      <button class="btn sm" id="copy" type="button">複製退訂清單</button>
+      <ul class="how">
+        <li><b>iPhone 買的：</b>設定 → 點你的名字 → 訂閱項目 → 選它 → 取消訂閱（<a href="https://support.apple.com/zh-tw/118428">Apple 說明</a>）</li>
+        <li><b>Android 買的：</b>到 Google Play 的「訂閱」頁面 → 選它 → 取消訂閱（<a href="https://support.google.com/googleplay/answer/7018481?hl=zh-hant">Google 說明</a>）。Google 官方說：把 App 刪掉，<b>不會</b>取消訂閱。</li>
+        <li><b>電信帳單代收、加值服務：</b>先看帳單上的加值服務／代收明細，再打客服問怎麼取消。中華電信手機撥 123，其他電話撥 <span style="white-space:nowrap">0800-080-123</span>；台灣大哥大客服 188；遠傳看<a href="https://www.fetnet.net/">官網</a>客服資訊。綁約的加值服務，合約期間內可能不能單獨取消，打去時先問清楚。</li>
+        <li><b>官網直接刷卡的：</b>登入那個服務的官網 → 帳號或會員設定 → 找「方案」或「訂閱」。</li>
+      </ul>
+    </div>
+  </div>
+
+  <a class="next" href="../2/"><span class="label">工單 #002</span><br><b>年終還沒入帳，先被預約走幾成？</b><br><span class="note">退完訂閱，順便算算年終實拿 →</span></a>
+
+  <div class="card">
+    <p class="src"><b>出處</b><br>
+    ・iPhone 取消路徑：<a href="https://support.apple.com/zh-hk/guide/iphone/iphc82420c67/ios">Apple iPhone 使用手冊</a>、<a href="https://support.apple.com/zh-tw/118428">Apple 支援</a><br>
+    ・Android 取消路徑與「解除安裝不會取消訂閱」：<a href="https://support.google.com/googleplay/answer/7018481?hl=zh-hant">Google Play 說明</a><br>
+    ・中華電信加值服務免月租期滿以原價續租、綁約期間不可單獨取消：<a href="https://cna.com.tw/postwrite/chi/437957">中央社 2026/7/2 中華電信新聞稿</a><br>
+    ・中華電信客服 123（中華門號）／0800-080-123：<a href="https://uptogo.com.tw/?p=1668041">UpToGo</a><br>
+    ・各服務月費每家方案不同，本頁不預填價格，請照自己的帳單填。這頁不會把你填的東西傳出去。</p>
+  </div>
+
+  <div class="card foot">
+    <p class="note" style="font-size:14px;color:var(--ink2);font-weight:700">留言你一年捐了多少給忘記的訂閱，最慘的那張怨怨親自回。</p>
+    <p class="note" style="margin-top:6px">追蹤 <b class="mono" style="color:var(--ink)">@re.yuan.tw</b>・<a href="../">回到所有工單</a></p>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>'NT$'+Math.round(n).toLocaleString('en-US');
+const G=[['影音','Netflix','Disney+','YouTube Premium','Max','愛奇藝','Apple TV+'],
+ ['音樂','Spotify','KKBOX','Apple Music'],
+ ['雲端空間','iCloud+','Google One'],
+ ['AI 工具','ChatGPT','Gemini','Claude','其他 AI'],
+ ['生活','電信加值服務','外送會員','健身房','App 會員']];
+const U={hi:['常用','var(--mint)'],lo:['偶爾','var(--gold)'],no:['忘了有它','var(--lav)']};
+const subs=[];
+const pick=$('pick');
+G.forEach(g=>{const d=document.createElement('div');d.className='grp';d.innerHTML='<p class="gl">'+g[0]+'</p><div class="chips"></div>';
+  g.slice(1).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='chip svc';b.textContent=n;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on)add(n,false,b);else{const i=subs.findIndex(s=>s.btn===b);if(i>=0)subs.splice(i,1);render();}};
+    d.querySelector('.chips').appendChild(b)});pick.appendChild(d)});
+$('addOwn').onclick=()=>add('',true,null);
+function add(n,own,btn){subs.push({n,own,btn,fee:'',u:'hi'});render();
+  const rows=$('subs').querySelectorAll('.sub-r');const last=rows[rows.length-1];if(last){const t=own?last.querySelector('.nmi'):last.querySelector('.fee');setTimeout(()=>t&&t.focus({preventScroll:false}),0);}}
+function render(){const box=$('subs');box.innerHTML='';
+  if(!subs.length){box.innerHTML='<p class="empty">先在上面點你有訂的。</p>';calc();return}
+  subs.forEach((s,i)=>{const d=document.createElement('div');d.className='sub-r';
+    d.innerHTML='<div class="sub-top">'+(s.own?'<input class="in nmi" maxlength="14" placeholder="名稱" aria-label="名稱">':'<span class="nm"></span>')+
+    '<span class="money"><input class="in fee" type="number" inputmode="numeric" min="0" placeholder="月費" aria-label="月費"></span><button class="x" type="button" aria-label="刪掉">×</button></div>'+
+    '<div class="seg" role="group" aria-label="多常用">'+Object.keys(U).map(k=>'<button type="button" data-k="'+k+'" style="--c:'+U[k][1]+'" aria-pressed="'+(s.u===k)+'">'+U[k][0]+'</button>').join('')+'</div>';
+    if(s.own){const ni=d.querySelector('.nmi');ni.value=s.n;ni.oninput=()=>{s.n=ni.value;calc()}}else d.querySelector('.nm').textContent=s.n;
+    const fe=d.querySelector('.fee');fe.value=s.fee;fe.oninput=()=>{s.fee=fe.value;calc()};
+    d.querySelector('.x').onclick=()=>{if(s.btn)s.btn.setAttribute('aria-pressed','false');subs.splice(subs.indexOf(s),1);render()};
+    d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{s.u=b.dataset.k;d.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
+    box.appendChild(d)});calc();}
+const money=s=>{const v=parseFloat(s.fee);return isFinite(v)&&v>0?v:0};
+function verdictFor(m,forgot,lo,nf){
+  const Y=fmt(forgot*12),L=fmt(lo*12);
+  if(forgot===0&&lo===0)return['訂了就有在用，本中心查無冤枉錢','你是訂閱界的模範生。唉——本中心好久沒看到這麼乾淨的帳單。'];
+  if(forgot===0)return['沒有忘記的，但有幾個在吃灰','偶爾用的那幾個，一年 '+L+'。續約前問自己一句：上個月有打開嗎？'];
+  const y=forgot*12;
+  if(y<1000)return['小冤枉，一年 '+Y,'金額不大，但它每個月都準時扣款，比你上班還準時。今天就退。'];
+  if(y<3000)return['你每個月準時贊助 '+nf+' 家公司','一年 '+Y+' 捐給你忘記的服務。唉——它們不會寄感謝卡給你。'];
+  if(y<6000)return['年度最佳贊助商，就是你','一年 '+Y+'，夠請自己好幾頓好的。退完這幾個，這筆錢就回到你手上。'];
+  return['本中心宣告：你是訂閱界的慈善家','一年捐出 '+Y+' 給已經忘記的服務。唉——慈善可以，但請捐給記得你的人。'];
+}
+function calc(){
+  const fs=subs.filter(s=>money(s)>0);
+  const todoSubs=subs.filter(s=>s.u!=='hi');
+  $('quit').hidden=!todoSubs.length;
+  $('todo').innerHTML='';todoSubs.forEach(s=>{const li=document.createElement('li');li.innerHTML='<input type="checkbox" aria-label="已退訂"><span><b></b><small></small></span>';
+    li.querySelector('b').textContent=(s.n||'未命名')+(money(s)?'・每月 '+fmt(money(s)):'');li.querySelector('small').textContent=U[s.u][0]+(s.u==='lo'?'：先問自己還要不要':'：直接退');
+    li.querySelector('input').onchange=e=>li.classList.toggle('done',e.target.checked);$('todo').appendChild(li)});
+  if(!fs.length){$('out').innerHTML='<p class="note">點了訂閱、填了月費，結果會自動出來。</p>';return}
+  let m=0,hi=0,lo=0,no=0,nf=0;fs.forEach(s=>{const v=money(s);m+=v;if(s.u==='hi')hi+=v;else if(s.u==='lo')lo+=v;else{no+=v;nf++}});
+  const v=verdictFor(m,no,lo,nf);
+  $('out').innerHTML='<div class="label">每月被扣</div><div class="big">'+fmt(m)+'</div>'+
+   '<div class="lines"><div><span>一年加起來</span><span>'+fmt(m*12)+'</span></div><div><span>其中忘了有它（一年）</span><span>'+fmt(no*12)+'</span></div><div class="minus"><span>偶爾用（一年）</span><span>'+fmt(lo*12)+'</span></div></div>'+
+   '<div class="bar" aria-hidden="true"><i style="width:'+hi/m*100+'%;background:var(--mint)"></i><i style="width:'+lo/m*100+'%;background:var(--gold)"></i><i style="width:'+no/m*100+'%;background:var(--lav)"></i></div>'+
+   '<div class="legend"><span style="--d:var(--mint)">常用 '+fmt(hi)+'／月</span><span style="--d:var(--gold)">偶爾 '+fmt(lo)+'／月</span><span style="--d:var(--lav)">忘了有它 '+fmt(no)+'／月</span></div>'+
+   '<div class="reply" style="--c:var(--lav);margin-top:14px"><div class="re">Re: #004 你的訂閱</div><h3></h3><p></p><span class="stamp">✓ 已回覆 Re:</span><div class="shot" id="shot"></div><p class="note" style="margin-top:8px">長按（手機）或按右鍵（電腦）就能存下這張卡。</p></div>';
+  $('out').querySelector('h3').textContent=v[0];$('out').querySelector('.reply p').textContent=v[1];
+  clearTimeout(calc.t);calc.t=setTimeout(()=>makeShot({m,hi,lo,no,v,fs}).then(u=>{if(u&&$('shot')){$('shot').innerHTML='';const i=new Image();i.src=u;i.alt='訂閱收據：'+v[0];$('shot').appendChild(i)}}),500);
+}
+$('copy').onclick=async()=>{const t='【我的退訂清單】\n'+subs.filter(s=>s.u!=='hi').map(s=>'☐ '+(s.n||'未命名')+(money(s)?'（每月 '+fmt(money(s))+'）':'')).join('\n')+'\n— 有怨必應 #004 reyuan-inbox.github.io/4/';
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製 ✓'}catch(e){$('copy').textContent='複製失敗，請手動選取'}setTimeout(()=>$('copy').textContent='複製退訂清單',2000)};
+async function makeShot(d){
+  try{await document.fonts.load('900 60px "Noto Sans TC"',d.v.join('')+'客服中心工單收據每月被扣一年忘了有它常用偶爾判定狀態其他項'+d.fs.map(s=>s.n).join(''));await document.fonts.load('500 28px "JetBrains Mono"','SERVICE RECEIPT NT$0123456789#,-/%+');}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(!x)return null;
+  const INK='#1C1F2A',MU='#5A6070',F='"Noto Sans TC",sans-serif',M='"JetBrains Mono",monospace',X=130,Y=40,RW=820,RH=1230,L=X+56,R=X+RW-56;
+  const CO={hi:'#CDEBDD',lo:'#F6E7A8',no:'#DCD3F0'};
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  const dash=y=>{x.save();x.setLineDash([14,10]);x.lineWidth=3;x.strokeStyle='#C3C9D2';x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.restore()};
+  const kv=(k,v,y,b)=>{x.fillStyle=MU;x.font='500 28px '+M;x.textAlign='left';x.fillText(k,L,y);x.fillStyle=INK;x.font=(b?'700 40px ':'700 32px ')+M;x.textAlign='right';x.fillText(v,R,y);x.textAlign='left'};
+  const wrapT=(t,mw)=>{const o=[];let l='';for(const ch of t){if(x.measureText(l+ch).width>mw&&l){if('。，、；：！？'.includes(ch)&&l.length>1){o.push(l.slice(0,-1));l=l.slice(-1)+ch}else{o.push(l);l=ch}}else l+=ch}if(l)o.push(l);return o};
+  const clip=(t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
+  x.fillStyle='#F4F5F7';x.fillRect(0,0,W,H);x.save();x.translate(W/2,H/2);x.rotate(0.012);x.translate(-W/2,-H/2);
+  x.beginPath();x.moveTo(X,Y);x.lineTo(X+RW,Y);x.lineTo(X+RW,Y+RH);const n=26,st=RW/n;for(let k=n;k>0;k--){x.lineTo(X+(k-.5)*st,Y+RH+18);x.lineTo(X+(k-1)*st,Y+RH)}x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke();
+  x.font='900 50px '+F;const w1=x.measureText('Re').width,w2=x.measureText('怨').width;x.font='700 34px '+F;const w3=x.measureText('客服中心').width;
+  let hx=W/2-(w1+26+w2+18+w3)/2;x.fillStyle=INK;x.font='900 50px '+F;x.fillText('Re',hx,Y+92);hx+=w1+13;x.fillStyle='#E8473A';x.beginPath();x.arc(hx,Y+64,6.5,0,7);x.fill();x.fillStyle=INK;x.beginPath();x.arc(hx,Y+84,6.5,0,7);x.fill();hx+=13;
+  x.fillText('怨',hx,Y+92);hx+=w2+18;x.fillStyle=MU;x.font='700 34px '+F;x.fillText('客服中心',hx,Y+90);x.textAlign='center';x.font='500 26px '+M;x.fillText('工單收據 ・ SERVICE RECEIPT',W/2,Y+138);x.textAlign='left';
+  dash(Y+170);let y=Y+225;const dt=new Date();
+  kv('工單','#004-'+String(Math.floor(1000+Math.random()*9000))+' ・ '+(dt.getMonth()+1)+'/'+dt.getDate(),y);y+=60;
+  const ord={no:0,lo:1,hi:2};const list=d.fs.slice().sort((a,b)=>ord[a.u]-ord[b.u]||money(b)-money(a));const show=list.slice(0,list.length>6?5:6);
+  show.forEach(s=>{x.font='700 24px '+F;const tag={hi:'常用',lo:'偶爾',no:'忘了'}[s.u];const tw=x.measureText(tag).width+28;rr(L,y-30,tw,40,20);x.fillStyle=CO[s.u];x.fill();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke();x.fillStyle=INK;x.fillText(tag,L+14,y-2);
+    x.font='700 32px '+F;const vtxt=fmt(money(s));x.font='700 32px '+M;const vw=x.measureText(vtxt).width;x.textAlign='right';x.fillText(vtxt,R,y);x.textAlign='left';x.font='700 32px '+F;x.fillText(clip(s.n||'未命名',R-L-tw-vw-40),L+tw+16,y);y+=54});
+  if(list.length>show.length){const rest=list.slice(show.length).reduce((a,s)=>a+money(s),0);kv('其他 '+(list.length-show.length)+' 項',fmt(rest),y);y+=54}
+  y-=10;dash(y);y+=56;kv('每月被扣',fmt(d.m),y,1);y+=54;kv('一年加起來',fmt(d.m*12),y);y+=52;kv('忘了有它／年',fmt(d.no*12),y);
+  y+=36;dash(y);y+=54;x.fillStyle=MU;x.font='500 26px '+M;x.fillText('判定',L,y);
+  y+=58;x.fillStyle=INK;x.font='900 44px '+F;wrapT(d.v[0],R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=58});
+  x.font='700 30px '+F;x.fillStyle='#3A3F4E';wrapT(d.v[1],R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=44});
+  const by=Math.max(y+20,Y+RH-170);dash(by);y=by+54;x.fillStyle=MU;x.font='500 28px '+M;x.fillText('狀態',L,y);const sy=y-10;
+  y+=30;let r=Math.round(d.m)%233280,bx=L;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280};x.fillStyle=INK;while(bx<R-6){const bw=2+Math.floor(rnd()*7);if(rnd()>.35)x.fillRect(bx,y,bw,38);bx+=bw+2}
+  y+=66;x.fillStyle=MU;x.font='500 24px '+M;x.fillText('@re.yuan.tw ・ 留言你一年捐了多少',L,y);
+  x.restore();x.save();x.translate(W/2+R-W/2-130,sy+12);x.rotate(-0.08);rr(-160,-42,320,84,42);const g=x.createLinearGradient(-160,-42,160,42);g.addColorStop(0,'#FAFBFC');g.addColorStop(.4,'#C3C9D2');g.addColorStop(.6,'#EEF0F3');g.addColorStop(1,'#9AA2AE');x.fillStyle=g;x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke();
+  x.strokeStyle=INK;x.lineWidth=6;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(-120,2);x.lineTo(-106,16);x.lineTo(-84,-10);x.stroke();x.fillStyle=INK;x.font='900 34px '+F;x.fillText('已回覆 Re:',-68,13);x.restore();
+  try{return cv.toDataURL('image/png')}catch(e){return null}
+}
+}
+</script>
+</body>
+</html>
