@@ -165,7 +165,7 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
   <div class="card">
     <div class="ticket-head"><span class="tno">#002</span><span class="tag" style="--c:var(--gold)">錢包怨靈</span></div>
     <h1>年終還沒入帳，<br>先被預約走幾成？</h1>
-    <p class="lead">填月薪、年終幾個月、每月固定要付的錢，怨怨幫你算實拿多少、真正能自由花多少。</p>
+    <p class="lead">填月薪、年終幾個月、年終一入帳就要付的錢，怨怨幫你算實拿多少、真正能自由花多少。</p>
   </div>
 
   <div class="steps">
@@ -182,7 +182,7 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
           <input class="in" id="monOther" type="number" inputmode="decimal" min="0" step="0.1" placeholder="其他" style="width:90px;padding:6px 10px;font-size:15px" aria-label="其他月數">
         </div>
       </div>
-      <label class="field" style="margin:0"><span>或直接填年終金額（選填）</span><span class="money"><input class="in" id="amt" type="number" inputmode="numeric" min="0" placeholder="填了就用這個"></span></label>
+      <label class="field" style="margin:0"><span>或直接填年終金額（選填，填了就不看月數）</span><span class="money"><input class="in" id="amt" type="number" inputmode="numeric" min="0" placeholder="填了就用這個"></span></label>
     </div>
 
     <div class="card">
@@ -218,6 +218,8 @@ const num=el=>{const v=parseFloat(el.value);return isFinite(v)&&v>=0?v:0};
 const TH=90501, TAX=0.05, NHI=0.0211;
 let mon=1;
 $('months').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#months .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));mon=parseFloat(c.dataset.v);$('monOther').value='';calc();});
+function syncMon(){const has=num($('amt'))>0;document.querySelectorAll('#months .chip').forEach(x=>x.setAttribute('aria-pressed',!has&&!$('monOther').value&&parseFloat(x.dataset.v)===mon));$('months').style.opacity=has?.45:1;}
+$('amt').addEventListener('input',syncMon);
 $('monOther').addEventListener('input',()=>{const v=parseFloat($('monOther').value);if(v>=0){mon=v;document.querySelectorAll('#months .chip').forEach(x=>x.setAttribute('aria-pressed','false'));}calc();});
 function addRow(n,a){const d=document.createElement('div');d.className='exp';
   d.innerHTML='<input class="in" maxlength="16" aria-label="項目"><span class="money"><input class="in" type="number" inputmode="numeric" min="0" aria-label="金額"></span><button class="x" type="button" aria-label="刪掉">×</button>';
@@ -238,7 +240,7 @@ function calc(){
   const verdict=pct>=150?['本中心宣告：你的年終是負數','預約的錢比年終多 '+fmt(-free)+'。這不是年終，是年終的分期付款。唉——先付最急的那筆，其他找對方商量分期。']:
     pct>=100?['還沒入帳就透支，過路財神本神','錢在你帳戶停留的時間，比你看完這張卡還短。唉——先別再加新的預約，止血要緊。']:
     pct>=70?['被預約走 '+pct+'%，年終只是過個水','帳戶：收到。帳戶：轉走。剩 '+F+' 能自由花，馬上移到另一個帳戶，不然月底連它也被預約。']:
-    pct>=50?['被預約走 '+pct+'%，年終被對半砍','一半拿去還卡費和人情，你自己分到一句「辛苦了」。唉——剩 '+F+'，先撥一成存起來。']:
+    pct>=50?['被預約走 '+pct+'%，年終過半都不是你的','大半拿去還卡費和人情，你自己分到一句「辛苦了」。唉——剩 '+F+'，先撥一成存起來。']:
     pct>=30?['被預約走 '+pct+'%，還有得救','還剩 '+F+' 可以自由花。建議先撥一成存起來，再犒賞自己。']:
     pct>=10?['只被預約 '+pct+'%，本中心有點嫉妒','有 '+F+' 可以自由花。先存三成，剩下的犒賞自己，別一個週末就花光。']:
     ['幾乎沒被預約？你是來炫耀的吧','本中心收到 '+F+' 的自由，唉——好羨慕。存一半起來，下個月的你會感謝現在的你。'];
@@ -248,7 +250,7 @@ function calc(){
    '<div class="minus"><span>預扣稅 5%'+(tax?'':'（未達起扣，免扣）')+'</span><span>−'+fmt(tax)+'</span></div>'+
    '<div class="minus"><span>二代健保補充保費（估）'+(sal>0?'':'：要填月薪才算')+'</span><span>−'+fmt(nhi)+'</span></div></div>'+
    '<div class="bar" aria-hidden="true"><i style="width:'+sh*100+'%;background:var(--ink)"></i><i style="width:'+(1-sh)*100+'%;background:var(--gold)"></i></div>'+
-   '<div class="legend"><span style="--d:var(--ink)">已被預約 '+fmt(Math.min(booked,net))+'</span><span style="--d:var(--gold)">可以自由花 '+fmt(Math.max(0,free))+'</span></div>'+
+   '<div class="legend"><span style="--d:var(--ink)">已被預約 '+fmt(booked)+'（'+pct+'%）'+(booked>net?'，超過實拿 '+fmt(booked-net):'')+'</span><span style="--d:var(--gold)">可以自由花 '+fmt(Math.max(0,free))+'</span><span class="note" style="font-weight:500">% 是「已被預約 ÷ 預估實拿」。</span></div>'+
    '<div class="reply" style="--c:var(--gold);margin-top:14px"><div class="re">Re: #002 你的年終</div><h3></h3><p></p><span class="stamp">✓ 已回覆 Re:</span><div class="shot" id="shot"></div><p class="note" style="margin-top:8px">長按（手機）或按右鍵（電腦）就能存下這張卡。</p></div>';
   $('out').innerHTML=h;$('out').querySelector('h3').textContent=verdict[0];$('out').querySelector('.reply p').textContent=verdict[1];
   clearTimeout(calc.t);calc.t=setTimeout(()=>makeShot({bonus,tax,nhi,net,booked,free,pct,verdict,items}).then(u=>{if(u&&$('shot')){$('shot').innerHTML='';const i=new Image();i.src=u;i.alt='年終收據：'+verdict[0];$('shot').appendChild(i)}}),500);
@@ -271,7 +273,7 @@ async function makeShot(d){
   kv('年終總額',fmt(d.bonus),y);y+=52;kv('預扣稅',(d.tax?'−':'')+fmt(d.tax),y);y+=52;kv('補充保費(估)',(d.nhi?'−':'')+fmt(d.nhi),y);y+=60;kv('預估實拿',fmt(d.net),y,1);
   y+=40;dash(y);y+=60;
   const sh=d.net>0?Math.min(1,d.booked/d.net):1;rr(L,y-30,R-L,40,20);x.save();x.clip();x.fillStyle=INK;x.fillRect(L,y-30,(R-L)*sh,40);x.fillStyle='#F6E7A8';x.fillRect(L+(R-L)*sh,y-30,(R-L)*(1-sh),40);x.restore();rr(L,y-30,R-L,40,20);x.lineWidth=3;x.strokeStyle=INK;x.stroke();
-  y+=56;kv('已被預約',d.pct+'%',y);y+=52;kv('可以自由花',fmt(Math.max(0,d.free)),y);
+  y+=56;kv('已被預約',fmt(d.booked)+'（'+d.pct+'%）',y);y+=52;kv('可以自由花',fmt(Math.max(0,d.free)),y);
   y+=40;dash(y);y+=56;x.fillStyle=MU;x.font='500 26px '+M;x.fillText('判定',L,y);
   y+=60;x.fillStyle=INK;x.font='900 46px '+F;wrapT(d.verdict[0],R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=60});
   x.font='700 30px '+F;x.fillStyle='#3A3F4E';wrapT(d.verdict[1],R-L).slice(0,2).forEach(l=>{x.fillText(l,L,y);y+=44});
