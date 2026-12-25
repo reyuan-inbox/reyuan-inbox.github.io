@@ -198,7 +198,7 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
         <div class="label">A-1 這一攤</div>
         <h2>這份禮物，會不會害到別人？</h2>
         <p class="sub">填這攤的規定預算和你看中的禮物，怨怨幫你檢查。</p>
-        <label class="field"><span>這攤說好的預算</span><span class="money"><input class="in" id="budget" type="number" inputmode="numeric" min="0" placeholder="500"></span></label>
+        <label class="field"><span>這攤說好的預算</span><span class="money"><input class="in" id="budget" type="number" inputmode="numeric" min="0" placeholder="例如 500"></span></label>
         <label class="field"><span>你看中的禮物價格</span><span class="money"><input class="in" id="price" type="number" inputmode="numeric" min="0" placeholder="480"></span></label>
         <div class="field"><span>它比較像哪一種？</span>
           <div class="chips" id="kinds">
@@ -233,7 +233,7 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
         <div class="label">B-1 寫給抽到你的人</div>
         <h2>不想再收到第三個保溫杯？</h2>
         <p class="sub">不用寫名字。寫好會變成一個連結，丟給主揪或貼在群組，抽到你的人點開就知道。</p>
-        <label class="field"><span>這攤預算</span><span class="money"><input class="in" id="wBudget" type="number" inputmode="numeric" min="0" placeholder="500"></span></label>
+        <label class="field"><span>這攤預算</span><span class="money"><input class="in" id="wBudget" type="number" inputmode="numeric" min="0" placeholder="例如 500"></span></label>
         <div class="field"><span>我想要（寫 1～3 個）</span>
           <div class="wish">
             <label class="w"><b>1</b><input class="in" id="w1" maxlength="40" placeholder="例如：暖暖包、毛襪"></label>
@@ -246,6 +246,7 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
         <button class="btn" id="makeBtn" type="button">產生願望連結</button>
         <div id="made" hidden style="margin-top:16px;display:grid;gap:10px">
           <div class="label">Re: 你的願望連結</div>
+          <div class="warn" id="noBud" hidden>沒填預算，抽到你的人會不知道上限。想補的話，填上面的「這攤預算」再按一次「產生願望連結」。</div>
           <div class="link" id="link"></div>
           <div class="row"><button class="btn" id="copyLink" type="button">複製連結</button><button class="btn ghost" id="copyWish" type="button">複製文字版</button></div>
           <p class="note">清單內容存在連結裡，沒有存在任何地方。拿到連結的人都看得到，所以不要寫個資。</p>
@@ -261,7 +262,7 @@ h2{font-weight:900;font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
         <p class="sub">填好規則，產生一則可以直接貼到群組的公告。</p>
         <label class="field"><span>這攤叫什麼</span><input class="in" id="hName" maxlength="30" placeholder="例如：三年二班聖誕交換"></label>
         <label class="field"><span>哪天交換</span><input class="in" id="hDate" maxlength="30" placeholder="例如：12/25（五）午休"></label>
-        <label class="field"><span>預算</span><span class="money"><input class="in" id="hBudget" type="number" inputmode="numeric" min="0" placeholder="500"></span></label>
+        <label class="field"><span>預算</span><span class="money"><input class="in" id="hBudget" type="number" inputmode="numeric" min="0" placeholder="例如 500"></span></label>
         <div class="field"><span>規則（可複選）</span>
           <div class="chips" id="hRules">
             <button class="chip" type="button" aria-pressed="true" data-r="預算上下 100 元內，不要超過太多">不超預算</button>
@@ -444,9 +445,12 @@ $('makeBtn').onclick=()=>{
   made={b:num($('wBudget'))||0,w,n:$('wNo').value.trim(),h:$('wHint').value.trim()};
   const url=location.origin+location.pathname+'?utm_source=wish&utm_medium=link#w='+enc(made);
   track('wish_made',true);
-  $('link').textContent=url; $('made').hidden=false;
+  $('link').textContent=url; $('made').hidden=false; $('noBud').hidden=!!made.b;
   $('copyLink').onclick=()=>{copy(url,$('copyLink'));track('wish_copy',true)}; $('copyWish').onclick=()=>copy(wishText(made)+'\n'+url,$('copyWish'));
 };
+/* 三個預算欄互相帶：填了一格，其他還沒自己填過的格子跟著帶過去 */
+{const B=['budget','wBudget','hBudget'];const own={};
+ B.forEach(id=>$(id).addEventListener('input',()=>{const v=$(id).value;own[id]=v!=='';B.forEach(o=>{if(o!==id&&!own[o])$(o).value=v})}));}
 /* C 主揪 */
 $('hRules').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')});
 $('hMake').onclick=()=>{
